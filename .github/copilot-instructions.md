@@ -1,7 +1,8 @@
 # GoSKİ Proje Kuralları (Copilot Instructions)
 
 ## Proje Özeti
-GoSKİ, bir su idaresi için geliştirilen Akıllı Su Sayacı ve Abone Hizmetleri Portalıdır.
+GoSKİ, bir su idaresi için geliştirilen Akıllı Su Sayacı ve Abone Hizmetleri Portalıdır. Abone; tüketimini, faturalarını ve arıza durumlarını görür. İdare personeli; sayaç okumalarını, arızaları ve kaçak uyarılarını yönetir.
+
 - **Backend:** Java 21, Spring Boot 3, Spring Data JPA, Spring Security (JWT), Flyway, PostgreSQL 16, Redis 7, Maven (`com.goski.api`)
 - **Frontend:** React (Vite), React Router, Axios, Recharts
 - **Altyapı:** Docker & Docker Compose
