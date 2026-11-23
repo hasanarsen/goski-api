@@ -43,6 +43,6 @@ public class Kullanici {
     @Column(name = "aktif", nullable = false)
     private Boolean aktif = true;
 
-    @Column(name = "olusturma_tarihi", nullable = false, insertable = false, updatable = false)
+    @Column(name = "olusturma_tarihi", nullable = false, updatable = false)
     private OffsetDateTime olusturmaTarihi;
 }
