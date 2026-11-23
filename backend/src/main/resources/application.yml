@@ -16,6 +16,10 @@ spring:
   flyway:
     enabled: true
 app:
+  rate-limit:
+    login:
+      max-attempts: ${LOGIN_RATE_LIMIT_MAX:5}
+      window-seconds: ${LOGIN_RATE_LIMIT_WINDOW_SECONDS:60}
   jwt:
     secret: ${JWT_SECRET:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
