@@ -1,0 +1,116 @@
+package com.goski.api.service;
+
+import com.goski.api.dto.request.SayacCreateRequest;
+import com.goski.api.dto.request.SayacUpdateRequest;
+import com.goski.api.dto.response.SayacResponse;
+import com.goski.api.entity.Abone;
+import com.goski.api.entity.Sayac;
+import com.goski.api.exception.ConflictException;
+import com.goski.api.exception.ResourceNotFoundException;
+import com.goski.api.repository.AboneRepository;
+import com.goski.api.repository.SayacRepository;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class SayacService {
+
+    private final SayacRepository sayacRepository;
+    private final AboneRepository aboneRepository;
+
+    @Transactional
+    public SayacResponse create(SayacCreateRequest request) {
+        String seriNo = request.seriNo().trim();
+        if (sayacRepository.existsBySeriNo(seriNo)) {
+            throw new ConflictException("Bu seri numarasına sahip sayaç zaten kayıtlı.");
+        }
+
+        Abone abone = findAbone(request.aboneId());
+        Sayac sayac = Sayac.builder()
+                .abone(abone)
+                .seriNo(seriNo)
+                .konum(request.konum())
+                .kurulumTarihi(request.kurulumTarihi())
+                .durum(request.durum())
+                .kacakSuphesi(false)
+                .build();
+        return toResponse(sayacRepository.save(sayac));
+    }
+
+    public List<SayacResponse> getAll() {
+        return sayacRepository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public List<SayacResponse> getByAboneId(Long aboneId) {
+        findAbone(aboneId);
+        return sayacRepository.findByAboneId(aboneId).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public List<SayacResponse> getMySayaclar(String email) {
+        return sayacRepository.findByAboneKullaniciEmail(email).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public SayacResponse getById(Long id, String requesterEmail, boolean isStaff) {
+        Sayac sayac = findSayac(id);
+        if (!isStaff && !sayac.getAbone().getKullanici().getEmail().equals(requesterEmail)) {
+            throw new AccessDeniedException("Bu sayacı görüntüleme yetkiniz yok.");
+        }
+        return toResponse(sayac);
+    }
+
+    @Transactional
+    public SayacResponse update(Long id, SayacUpdateRequest request) {
+        Sayac sayac = findSayac(id);
+        String seriNo = request.seriNo().trim();
+        if (sayacRepository.existsBySeriNoAndIdNot(seriNo, id)) {
+            throw new ConflictException("Bu seri numarasına sahip sayaç zaten kayıtlı.");
+        }
+
+        sayac.setSeriNo(seriNo);
+        sayac.setKonum(request.konum());
+        sayac.setKurulumTarihi(request.kurulumTarihi());
+        sayac.setDurum(request.durum());
+        return toResponse(sayacRepository.save(sayac));
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        sayacRepository.delete(findSayac(id));
+    }
+
+    private Sayac findSayac(Long id) {
+        return sayacRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Sayaç bulunamadı."));
+    }
+
+    private Abone findAbone(Long id) {
+        return aboneRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Abone bulunamadı."));
+    }
+
+    private SayacResponse toResponse(Sayac sayac) {
+        Abone abone = sayac.getAbone();
+        return new SayacResponse(
+                sayac.getId(),
+                abone.getId(),
+                abone.getAboneNo(),
+                abone.getAdSoyad(),
+                sayac.getSeriNo(),
+                sayac.getKonum(),
+                sayac.getKurulumTarihi(),
+                sayac.getDurum(),
+                sayac.getKacakSuphesi()
+        );
+    }
+}
