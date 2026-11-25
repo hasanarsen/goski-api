@@ -85,6 +85,13 @@ public class SayacService {
     }
 
     @Transactional
+    public SayacResponse kacakSuphesiTemizle(Long id) {
+        Sayac sayac = findSayac(id);
+        sayac.setKacakSuphesi(false);
+        return toResponse(sayacRepository.save(sayac));
+    }
+
+    @Transactional
     public void delete(Long id) {
         sayacRepository.delete(findSayac(id));
     }

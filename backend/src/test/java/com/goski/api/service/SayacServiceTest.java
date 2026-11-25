@@ -106,6 +106,19 @@ class SayacServiceTest {
         assertEquals("SN-123", response.seriNo());
     }
 
+    @Test
+    void kacakSuphesiTemizleClearsFlagAndReturnsUpdatedResponse() {
+        Sayac sayac = sayac(19L, "owner@example.com");
+        sayac.setKacakSuphesi(true);
+        when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
+        when(sayacRepository.save(sayac)).thenReturn(sayac);
+
+        SayacResponse response = sayacService.kacakSuphesiTemizle(19L);
+
+        assertEquals(false, response.kacakSuphesi());
+        verify(sayacRepository).save(sayac);
+    }
+
     private SayacCreateRequest createRequest() {
         return new SayacCreateRequest(
                 7L, "SN-123", "Bodrum kat", LocalDate.of(2026, 1, 15), SayacDurum.AKTIF

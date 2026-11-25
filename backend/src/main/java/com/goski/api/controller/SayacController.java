@@ -14,6 +14,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -70,6 +71,12 @@ public class SayacController {
             @Valid @RequestBody SayacUpdateRequest request
     ) {
         return ResponseEntity.ok(sayacService.update(id, request));
+    }
+
+    @PatchMapping("/{id}/kacak-temizle")
+    @PreAuthorize("hasAnyRole('PERSONEL', 'ADMIN')")
+    public ResponseEntity<SayacResponse> kacakSuphesiTemizle(@PathVariable Long id) {
+        return ResponseEntity.ok(sayacService.kacakSuphesiTemizle(id));
     }
 
     @DeleteMapping("/{id}")
