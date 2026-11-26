@@ -41,9 +41,11 @@ export default function App() {
       <Route path="/register" element={<Register />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
-          <Route path="/panel" element={<Panel />} />
+          <Route element={<ProtectedRoute allowedRoles={['ABONE']} />}>
+            <Route path="/panel" element={<Panel />} />
+            <Route path="/arizalar" element={<Arizalar />} />
+          </Route>
           <Route path="/faturalar" element={<Faturalar />} />
-          <Route path="/arizalar" element={<Arizalar />} />
           <Route path="/duyurular" element={<Duyurular />} />
           <Route path="/duyurular/:id" element={<DuyuruDetay />} />
           <Route path="/bildirimler" element={<Bildirimler />} />

@@ -31,16 +31,20 @@ const managementLinks = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/admin/aboneler', label: 'Abone & Sayaç', icon: Users },
   { to: '/admin/okumalar', label: 'Sayaç Okuma', icon: Radio },
+  { to: '/faturalar', label: 'Tüm Faturalar', icon: CreditCard },
   { to: '/admin/arizalar', label: 'Arıza Yönetimi', icon: Wrench },
   { to: '/admin/duyurular', label: 'Duyuru Yönetimi', icon: Megaphone },
   { to: '/admin/tarifeler', label: 'Tarife Yönetimi', icon: Settings2 },
   { to: '/admin/bildirimler', label: 'Bildirim Gönder', icon: FileText },
+  { to: '/bildirimler', label: 'Bildirimler', icon: Bell },
 ]
 
 function Sidebar({ mobileOpen, closeMobile }) {
   const { user } = useAuth()
   const location = useLocation()
-  const isManagement = location.pathname.startsWith('/admin/')
+  const isSubscriber = user?.rol === 'ABONE'
+  const links = isSubscriber ? subscriberLinks : managementLinks
+  const menuTitle = isSubscriber ? 'Abone Portalı' : 'Yönetim Paneli'
 
   function renderLinks(links) {
     return links.map(({ to, label, icon: Icon }) => (
@@ -94,26 +98,17 @@ function Sidebar({ mobileOpen, closeMobile }) {
         </div>
 
         <div className="mt-9 flex-1 space-y-7 overflow-y-auto">
-          <section aria-label="Abone menüsü">
+          <section aria-label={menuTitle}>
             <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#3F3F46]/75">
-              Abone
+              {menuTitle}
             </p>
-            <nav className="space-y-1">{renderLinks(subscriberLinks)}</nav>
+            <nav className="space-y-1">{renderLinks(links)}</nav>
           </section>
-          {['PERSONEL', 'ADMIN'].includes(user?.rol) && (
-            <section aria-label="Yönetim menüsü">
-              <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#3F3F46]/75">
-                Yönetim
-              </p>
-              <nav className="space-y-1">{renderLinks(managementLinks)}</nav>
-            </section>
-          )}
         </div>
         <div className="mt-4 rounded-xl border border-[#2D3139]/10 bg-white/40 p-3">
           <p className="truncate text-xs font-semibold">{user?.email}</p>
           <p className="mt-1 text-[11px] text-[#3F3F46]/80">GoSKİ Abone Hizmetleri</p>
         </div>
-        <span className="sr-only">{isManagement ? 'Yönetim sayfaları' : 'Abone sayfaları'}</span>
       </aside>
     </>
   )
@@ -168,7 +163,7 @@ export default function Layout() {
               <Menu className="size-5" />
             </button>
             <span className="hidden text-sm font-semibold text-zinc-500 sm:block">
-              {user?.rol === 'ABONE' ? 'Abone Portalı' : 'Yönetim Portalı'}
+              {user?.rol === 'ABONE' ? 'Abone Portalı' : 'Yönetim Paneli'}
             </span>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">

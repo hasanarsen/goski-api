@@ -4,6 +4,7 @@ import axiosClient, { getErrorMessage } from '../api/axiosClient.js'
 import AlertBox from '../components/ui/AlertBox.jsx'
 import { PageHeader } from '../components/ui/PageHeader.jsx'
 import StatusBadge from '../components/ui/StatusBadge.jsx'
+import { useAuth } from '../context/useAuth.js'
 
 const filters = ['TUMU', 'BEKLIYOR', 'GECIKMIS', 'ODENDI']
 const currency = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' })
@@ -28,6 +29,8 @@ function SummaryCard({ label, value, icon: Icon }) {
 }
 
 export default function Faturalar() {
+  const { user } = useAuth()
+  const isManagement = ['PERSONEL', 'ADMIN'].includes(user?.rol)
   const [faturalar, setFaturalar] = useState([])
   const [filter, setFilter] = useState('TUMU')
   const [loading, setLoading] = useState(true)
@@ -97,7 +100,10 @@ export default function Faturalar() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Faturalarım" description="Faturalarınızı görüntüleyin, durumlarını takip edin ve ödemenizi gerçekleştirin." />
+      <PageHeader
+        title={isManagement ? 'Tüm Faturalar' : 'Faturalarım'}
+        description="Faturalarınızı görüntüleyin, durumlarını takip edin ve ödemenizi gerçekleştirin."
+      />
       {errorMessage && <AlertBox variant="error">{errorMessage}</AlertBox>}
       {successMessage && <AlertBox variant="success">{successMessage}</AlertBox>}
 
@@ -134,10 +140,11 @@ export default function Faturalar() {
           </div>
         ) : filteredFaturalar.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] text-left text-sm">
+            <table className="w-full min-w-[1000px] text-left text-sm">
               <thead className="bg-[#FAF9F5] text-xs uppercase tracking-wide text-[#3F3F46]">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Dönem</th>
+                  {isManagement && <th className="px-5 py-3 font-semibold">Abone No</th>}
                   <th className="px-5 py-3 font-semibold">Sayaç / Tarife</th>
                   <th className="px-5 py-3 font-semibold">Tüketim</th>
                   <th className="px-5 py-3 font-semibold">Tutar</th>
@@ -152,8 +159,11 @@ export default function Faturalar() {
                   <tr key={fatura.id} className="text-[#3F3F46]">
                     <td className="px-5 py-4">
                       <p className="font-semibold text-[#2D3139]">{formatDate(fatura.donemBaslangic)} – {formatDate(fatura.donemBitis)}</p>
-                      <p className="mt-1 text-xs text-zinc-500">Abone {fatura.aboneNo}</p>
+                      {!isManagement && <p className="mt-1 text-xs text-zinc-500">Abone {fatura.aboneNo}</p>}
                     </td>
+                    {isManagement && (
+                      <td className="px-5 py-4 font-semibold text-[#2D3139]">{fatura.aboneNo || '—'}</td>
+                    )}
                     <td className="px-5 py-4">
                       <p className="font-medium text-[#2D3139]">{fatura.sayacSeriNo || '—'}</p>
                       <p className="mt-1 text-xs text-zinc-500">{fatura.tarifeAdi || '—'}</p>
