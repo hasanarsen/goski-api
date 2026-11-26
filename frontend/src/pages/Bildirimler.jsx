@@ -3,6 +3,7 @@ import { Bell, CheckCheck, LoaderCircle } from 'lucide-react'
 import axiosClient, { getErrorMessage } from '../api/axiosClient.js'
 import AlertBox from '../components/ui/AlertBox.jsx'
 import { PageHeader } from '../components/ui/PageHeader.jsx'
+import PushNotificationControl from '../components/PushNotificationControl.jsx'
 import StatusBadge from '../components/ui/StatusBadge.jsx'
 
 const dateFormatter = new Intl.DateTimeFormat('tr-TR', {
@@ -84,6 +85,8 @@ export default function Bildirimler() {
         title="Bildirimler"
         description="Fatura, arıza ve duyurularla ilgili size gönderilen mesajlar."
         actions={
+          <div className="flex flex-wrap items-start gap-2">
+            <PushNotificationControl />
           <button
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2D3139] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3F3F46] disabled:cursor-not-allowed disabled:opacity-50"
             disabled={!unreadCount || markingAll}
@@ -95,6 +98,7 @@ export default function Bildirimler() {
               : <CheckCheck aria-hidden="true" className="size-4" />}
             Tümünü Okundu İşaretle
           </button>
+          </div>
         }
       />
       {errorMessage && <AlertBox variant="error">{errorMessage}</AlertBox>}

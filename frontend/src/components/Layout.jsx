@@ -18,6 +18,7 @@ import {
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import axiosClient, { getErrorMessage } from '../api/axiosClient.js'
 import { useAuth } from '../context/useAuth.js'
+import { listenForegroundMessages } from '../firebase.js'
 
 const subscriberLinks = [
   { to: '/panel', label: 'Panelim', icon: LayoutDashboard },
@@ -120,6 +121,7 @@ export default function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [unreadCount, setUnreadCount] = useState(0)
   const [notificationError, setNotificationError] = useState('')
+  const [pushToast, setPushToast] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -144,6 +146,37 @@ export default function Layout() {
     }
   }, [])
 
+  useEffect(() => {
+    let active = true
+    let dismissTimer
+    let unsubscribe = () => {}
+
+    listenForegroundMessages((payload) => {
+      if (!active) return
+      setPushToast({
+        title: payload.notification?.title || 'GoSKİ',
+        message: payload.notification?.body || '',
+      })
+      window.clearTimeout(dismissTimer)
+      dismissTimer = window.setTimeout(() => setPushToast(null), 5000)
+      axiosClient.get('/bildirimler/okunmamis-sayisi')
+        .then(({ data }) => {
+          if (active) setUnreadCount(Number(data.okunmamisSayisi) || 0)
+        })
+        .catch((error) => {
+          if (active) setNotificationError(getErrorMessage(error, 'Bildirim sayısı alınamadı.'))
+        })
+    }).then((stopListening) => {
+      unsubscribe = stopListening
+    })
+
+    return () => {
+      active = false
+      unsubscribe()
+      window.clearTimeout(dismissTimer)
+    }
+  }, [])
+
   function handleLogout() {
     logout()
     navigate('/login', { replace: true })
@@ -153,6 +186,30 @@ export default function Layout() {
     <div className="min-h-screen bg-[#FAF9F5] text-[#2D3139]">
       <Sidebar mobileOpen={mobileOpen} closeMobile={() => setMobileOpen(false)} />
       <div className="min-h-screen lg:ml-64">
+        {pushToast && (
+          <div
+            className="fixed right-4 top-20 z-50 w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-zinc-200 bg-white p-4 shadow-xl"
+            role="status"
+          >
+            <div className="flex items-start gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#FFD45C]/30 text-[#2D3139]">
+                <Bell className="size-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-bold text-[#2D3139]">{pushToast.title}</p>
+                <p className="mt-1 text-sm text-zinc-600">{pushToast.message}</p>
+              </div>
+              <button
+                aria-label="Bildirimi kapat"
+                className="rounded-lg p-1 text-zinc-500 hover:bg-zinc-100"
+                onClick={() => setPushToast(null)}
+                type="button"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          </div>
+        )}
         <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-zinc-200/80 bg-white px-4 sm:px-7">
           <div className="flex items-center gap-3">
             <button

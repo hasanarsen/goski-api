@@ -16,6 +16,8 @@ spring:
   flyway:
     enabled: true
 app:
+  firebase:
+    credentials-path: ${FIREBASE_CREDENTIALS_PATH:classpath:firebase-service-account.json}
   rate-limit:
     login:
       max-attempts: ${LOGIN_RATE_LIMIT_MAX:5}

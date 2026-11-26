@@ -4,10 +4,12 @@ import com.goski.api.dto.request.BildirimCreateRequest;
 import com.goski.api.dto.response.BildirimResponse;
 import com.goski.api.dto.response.OkunmamisBildirimSayisiResponse;
 import com.goski.api.entity.Bildirim;
+import com.goski.api.entity.FcmToken;
 import com.goski.api.entity.Kullanici;
 import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.exception.ResourceNotFoundException;
 import com.goski.api.repository.BildirimRepository;
+import com.goski.api.repository.FcmTokenRepository;
 import com.goski.api.repository.KullaniciRepository;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -23,19 +25,24 @@ import org.springframework.transaction.annotation.Transactional;
 public class BildirimService {
 
     private final BildirimRepository bildirimRepository;
+    private final FcmTokenRepository fcmTokenRepository;
     private final KullaniciRepository kullaniciRepository;
+    private final FirebasePushService firebasePushService;
 
     @Transactional
     public List<BildirimResponse> bildirimGonder(BildirimCreateRequest request) {
         if (request.kullaniciId() != null) {
             Kullanici kullanici = kullaniciRepository.findById(request.kullaniciId())
                     .orElseThrow(() -> new ResourceNotFoundException("Kullanıcı bulunamadı."));
-            return List.of(toResponse(bildirimRepository.save(
+            Bildirim bildirim = bildirimRepository.save(
                     createBildirim(kullanici, request.baslik(), request.mesaj(), request.tur())
-            )));
+            );
+            firebasePushService.kullaniciyaPushGonder(kullanici.getId(), request.baslik(), request.mesaj());
+            return List.of(toResponse(bildirim));
         }
 
-        List<Bildirim> bildirimler = kullaniciRepository.findByAktifTrue().stream()
+        List<Kullanici> kullanicilar = kullaniciRepository.findByAktifTrue();
+        List<Bildirim> bildirimler = kullanicilar.stream()
                 .map(kullanici -> createBildirim(
                         kullanici,
                         request.baslik(),
@@ -46,6 +53,11 @@ public class BildirimService {
         List<BildirimResponse> responses = bildirimRepository.saveAll(bildirimler).stream()
                 .map(this::toResponse)
                 .toList();
+        firebasePushService.cokluPushGonder(
+                kullanicilar.stream().map(Kullanici::getId).toList(),
+                request.baslik(),
+                request.mesaj()
+        );
         log.info("Aktif kullanıcılara toplu bildirim gönderildi. adet={}, tur={}", responses.size(), request.tur());
         return responses;
     }
@@ -58,8 +70,21 @@ public class BildirimService {
             BildirimTuru tur
     ) {
         Bildirim bildirim = bildirimRepository.save(createBildirim(kullanici, baslik, mesaj, tur));
+        firebasePushService.kullaniciyaPushGonder(kullanici.getId(), baslik, mesaj);
         log.info("Bildirim oluşturuldu. bildirimId={}, kullaniciId={}, tur={}",
                 bildirim.getId(), kullanici.getId(), tur);
+    }
+
+    @Transactional
+    public void fcmTokenKaydet(String email, String token) {
+        Kullanici kullanici = findKullanici(email);
+        FcmToken fcmToken = fcmTokenRepository.findByToken(token)
+                .orElseGet(() -> FcmToken.builder()
+                        .token(token)
+                        .olusturmaZamani(OffsetDateTime.now())
+                        .build());
+        fcmToken.setKullanici(kullanici);
+        fcmTokenRepository.save(fcmToken);
     }
 
     @Transactional(readOnly = true)

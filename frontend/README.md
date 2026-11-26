@@ -2,6 +2,22 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## FCM Web Push
+
+Set these Firebase Web App values in the ignored `frontend/.env.local` file:
+
+```dotenv
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+VITE_FIREBASE_VAPID_KEY=
+```
+
+Push notifications remain disabled if any value is missing. For the backend, provide the Firebase service-account JSON outside version control and set `FIREBASE_CREDENTIALS_PATH` to its Spring resource location (the default is `classpath:firebase-service-account.json`). The app starts normally when credentials are unavailable. Web Push requires HTTPS, except on localhost.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
