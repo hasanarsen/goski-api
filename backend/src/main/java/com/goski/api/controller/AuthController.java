@@ -7,6 +7,7 @@ import com.goski.api.dto.response.UserInfoResponse;
 import com.goski.api.service.AuthService;
 import com.goski.api.service.RateLimitService;
 import jakarta.validation.Valid;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,7 +33,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-        rateLimitService.checkLoginRateLimit(request.email());
+        rateLimitService.checkLoginRateLimit(request.email().trim().toLowerCase(Locale.ROOT));
         return ResponseEntity.ok(authService.login(request));
     }
 

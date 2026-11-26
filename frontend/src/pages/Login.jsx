@@ -56,16 +56,16 @@ export default function Login() {
       {errorMessage && <AlertBox variant="error" className="mb-5">{errorMessage}</AlertBox>}
       <form className="space-y-5" onSubmit={handleSubmit}>
         <label className="block text-sm font-semibold text-zinc-800">
-          E-posta
+          E-posta veya Abone No
           <span className="relative mt-2 block">
             <Mail aria-hidden="true" className="absolute left-3 top-1/2 size-[18px] -translate-y-1/2 text-zinc-400" />
             <input
               autoComplete="email"
               className="w-full rounded-xl border border-zinc-200 bg-white py-3 pl-10 pr-3 text-sm outline-none transition placeholder:text-zinc-400 focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="ornek@eposta.com"
+              placeholder="ornek@goski.com veya ABN-1001"
               required
-              type="email"
+              type="text"
               value={email}
             />
           </span>
