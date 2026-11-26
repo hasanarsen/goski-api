@@ -18,4 +18,6 @@ public interface SayacRepository extends JpaRepository<Sayac, Long> {
     List<Sayac> findByKacakSuphesiTrue();
 
     List<Sayac> findByDurum(SayacDurum durum);
+
+    long countByDurum(SayacDurum durum);
 }

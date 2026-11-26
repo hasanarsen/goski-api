@@ -72,4 +72,20 @@ class RateLimitServiceTest {
 
         assertDoesNotThrow(() -> rateLimitService.checkLoginRateLimit("abone@example.com"));
     }
+
+    @Test
+    void allowsThreeArizaRequestsAndRejectsTheFourthUsingTheRequiredRedisKey() {
+        String arizaKey = "ariza:abone@example.com";
+        when(valueOperations.increment(arizaKey)).thenReturn(1L, 2L, 3L, 4L);
+
+        assertDoesNotThrow(() -> rateLimitService.checkArizaRateLimit("abone@example.com"));
+        assertDoesNotThrow(() -> rateLimitService.checkArizaRateLimit("abone@example.com"));
+        assertDoesNotThrow(() -> rateLimitService.checkArizaRateLimit("abone@example.com"));
+        assertThrows(
+                TooManyRequestsException.class,
+                () -> rateLimitService.checkArizaRateLimit("abone@example.com")
+        );
+
+        verify(redisTemplate).expire(arizaKey, Duration.ofSeconds(60));
+    }
 }

@@ -48,6 +48,9 @@ class OkumaServiceTest {
     @Mock
     private KullaniciRepository kullaniciRepository;
 
+    @Mock
+    private RedisMetrikService redisMetrikService;
+
     @InjectMocks
     private OkumaService okumaService;
 
