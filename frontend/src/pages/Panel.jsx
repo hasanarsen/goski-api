@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Droplets, Gauge, House, LoaderCircle } from 'lucide-react'
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -21,9 +22,13 @@ function toDateInputValue(date) {
   return `${year}-${month}-${day}`
 }
 
-function formatDate(value) {
-  if (!value) return '—'
-  return new Intl.DateTimeFormat('tr-TR').format(new Date(value))
+function formatPeriodDate(value, options) {
+  const [year, month, day] = value.split('-').map(Number)
+  return new Intl.DateTimeFormat('tr-TR', options).format(new Date(year, month - 1, day))
+}
+
+function formatCubicMeters(value) {
+  return `${Number(value).toLocaleString('tr-TR')} m³`
 }
 
 function SummaryCard({ icon: Icon, label, value, detail }) {
@@ -55,6 +60,7 @@ export default function Panel() {
   const [selectedSayacId, setSelectedSayacId] = useState('')
   const [baslangic, setBaslangic] = useState(toDateInputValue(lastYear))
   const [bitis, setBitis] = useState(toDateInputValue(today))
+  const [chartMode, setChartMode] = useState('daily')
   const [chartResult, setChartResult] = useState(null)
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
@@ -118,13 +124,55 @@ export default function Panel() {
   const chartLoading = Boolean(selectedSayacId) && chartResult?.key !== chartKey
   const chartError = chartResult?.key === chartKey ? chartResult.errorMessage : ''
   const chartData = useMemo(
-    () =>
-      (chartResult?.key === chartKey ? chartResult.data || [] : []).map((item) => ({
-        ...item,
-        donemEtiketi: item.donem || formatDate(item.okumaZamani),
-      })),
+    () => {
+      const readings = (chartResult?.key === chartKey ? chartResult.data || [] : [])
+        .map((item, index) => ({ ...item, originalIndex: index }))
+        .sort((a, b) => {
+          const timeDifference = new Date(a.okumaZamani).getTime() - new Date(b.okumaZamani).getTime()
+          return timeDifference || a.originalIndex - b.originalIndex
+        })
+
+      return readings.map((item, index) => {
+        const endeksM3 = Number(item.endeksM3 || 0)
+        const previousIndex = index === 0 ? null : Number(readings[index - 1].endeksM3 || 0)
+        const tuketimM3 = previousIndex === null ? 0 : endeksM3 - previousIndex
+        return {
+          ...item,
+          endeksM3,
+          tuketimM3,
+          tarih: String(item.okumaZamani || item.donem || '').slice(0, 10),
+        }
+      })
+    },
     [chartKey, chartResult],
   )
+  const groupedChartData = useMemo(() => {
+    const groups = new Map()
+    chartData.forEach((item) => {
+      const donem = chartMode === 'daily' ? item.tarih : item.tarih.slice(0, 7)
+      const group = groups.get(donem) || {
+        donem,
+        tuketimM3: 0,
+        endeksM3: item.endeksM3,
+      }
+      group.tuketimM3 += item.tuketimM3
+      group.endeksM3 = item.endeksM3
+      groups.set(donem, group)
+    })
+
+    return [...groups.values()].map((item) => ({
+      ...item,
+      donemEtiketi:
+        chartMode === 'daily'
+          ? formatPeriodDate(item.donem, { day: 'numeric', month: 'short' }).replace('.', '')
+          : formatPeriodDate(`${item.donem}-01`, { month: 'short', year: 'numeric' }).replace('.', ''),
+      tamDonemEtiketi:
+        chartMode === 'daily'
+          ? formatPeriodDate(item.donem, { day: 'numeric', month: 'long', year: 'numeric' })
+          : formatPeriodDate(`${item.donem}-01`, { month: 'long', year: 'numeric' }),
+    }))
+  }, [chartData, chartMode])
+  const filteredConsumption = groupedChartData.reduce((total, item) => total + item.tuketimM3, 0)
 
   return (
     <div className="space-y-6">
@@ -170,14 +218,42 @@ export default function Panel() {
 
           {sayaclar.length > 0 ? (
             <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm sm:p-6">
-              <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-                <div>
-                  <h2 className="text-lg font-bold text-[#2D3139]">Su tüketimi</h2>
-                  <p className="mt-1 text-sm text-zinc-600">
-                    {selectedSayac ? `Sayaç ${selectedSayac.seriNo} için dönemlik tüketim ve endeks` : 'Sayaç seçin'}
-                  </p>
+              <div className="flex flex-col gap-5">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="text-lg font-bold text-[#2D3139]">Su tüketimi</h2>
+                    <p className="mt-1 text-sm text-zinc-600">
+                      {selectedSayac
+                        ? `Sayaç ${selectedSayac.seriNo} için dönemlik tüketim ve endeks`
+                        : 'Sayaç seçin'}
+                    </p>
+                  </div>
+                  <div
+                    aria-label="Grafik görünümü"
+                    className="inline-flex w-fit rounded-xl border border-zinc-200 bg-[#FAF9F5] p-1"
+                    role="group"
+                  >
+                    {[
+                      { value: 'daily', label: 'Günlük' },
+                      { value: 'monthly', label: 'Aylık' },
+                    ].map((mode) => (
+                      <button
+                        key={mode.value}
+                        aria-pressed={chartMode === mode.value}
+                        className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+                          chartMode === mode.value
+                            ? 'bg-white text-[#2D3139] shadow-sm'
+                            : 'text-zinc-500 hover:text-[#2D3139]'
+                        }`}
+                        onClick={() => setChartMode(mode.value)}
+                        type="button"
+                      >
+                        {mode.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-3 lg:ml-auto">
                   {sayaclar.length > 1 && (
                     <label className="text-xs font-semibold text-[#3F3F46]">
                       Sayaç
@@ -218,32 +294,69 @@ export default function Panel() {
               </div>
 
               {chartError && <AlertBox variant="error" className="mt-5">{chartError}</AlertBox>}
+              {!chartLoading && groupedChartData.length > 0 && (
+                <p className="mt-5 text-sm font-medium text-[#3F3F46]">
+                  Seçili tarih aralığı toplamı:{' '}
+                  <span className="font-bold text-[#2D3139]">{formatCubicMeters(filteredConsumption)}</span>
+                </p>
+              )}
               <div className="mt-6 h-[340px] w-full">
                 {chartLoading ? (
                   <div className="flex h-full items-center justify-center gap-2 text-sm text-zinc-500">
                     <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
                     Tüketim verileri yükleniyor…
                   </div>
-                ) : chartData.length ? (
+                ) : groupedChartData.length ? (
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData} margin={{ top: 12, right: 12, left: 0, bottom: 8 }}>
-                      <CartesianGrid stroke="#E4E4E7" strokeDasharray="4 4" vertical={false} />
-                      <XAxis dataKey="donemEtiketi" tick={{ fill: '#71717A', fontSize: 12 }} />
-                      <YAxis tick={{ fill: '#71717A', fontSize: 12 }} />
-                      <Tooltip
-                        contentStyle={{ borderRadius: 12, borderColor: '#E4E4E7' }}
-                        formatter={(value, name) => [
-                          `${Number(value).toLocaleString('tr-TR')} m³`,
-                          name === 'tuketimM3' ? 'Tüketim' : 'Endeks',
-                        ]}
-                        labelFormatter={(label) => `Dönem: ${label}`}
-                      />
-                      <Legend
-                        formatter={(value) => (value === 'tuketimM3' ? 'Tüketim (m³)' : 'Endeks (m³)')}
-                      />
-                      <Bar dataKey="tuketimM3" fill="#FFD45C" name="tuketimM3" radius={[5, 5, 0, 0]} />
-                      <Bar dataKey="endeksM3" fill="#2D3139" name="endeksM3" radius={[5, 5, 0, 0]} />
-                    </BarChart>
+                    {chartMode === 'monthly' ? (
+                      <BarChart data={groupedChartData} margin={{ top: 12, right: 12, left: 0, bottom: 8 }}>
+                        <CartesianGrid stroke="#E4E4E7" strokeDasharray="4 4" vertical={false} />
+                        <XAxis dataKey="donemEtiketi" tick={{ fill: '#71717A', fontSize: 12 }} />
+                        <YAxis tick={{ fill: '#71717A', fontSize: 12 }} />
+                        <Tooltip
+                          content={({ active, payload }) => {
+                            if (!active || !payload?.length) return null
+                            const point = payload[0].payload
+                            return (
+                              <div className="rounded-xl border border-zinc-200 bg-white p-3 text-sm shadow-lg">
+                                <p className="font-semibold text-[#2D3139]">{point.tamDonemEtiketi}</p>
+                                <p className="mt-1 text-zinc-600">Aylık tüketim: {formatCubicMeters(point.tuketimM3)}</p>
+                                <p className="text-zinc-600">Son endeks: {formatCubicMeters(point.endeksM3)}</p>
+                              </div>
+                            )
+                          }}
+                        />
+                        <Bar dataKey="tuketimM3" fill="#FFD45C" name="Aylık tüketim" radius={[5, 5, 0, 0]} />
+                      </BarChart>
+                    ) : (
+                      <AreaChart data={groupedChartData} margin={{ top: 12, right: 12, left: 0, bottom: 8 }}>
+                        <CartesianGrid stroke="#E4E4E7" strokeDasharray="4 4" vertical={false} />
+                        <XAxis dataKey="donemEtiketi" tick={{ fill: '#71717A', fontSize: 12 }} />
+                        <YAxis tick={{ fill: '#71717A', fontSize: 12 }} />
+                        <Tooltip
+                          content={({ active, payload }) => {
+                            if (!active || !payload?.length) return null
+                            const point = payload[0].payload
+                            return (
+                              <div className="rounded-xl border border-zinc-200 bg-white p-3 text-sm shadow-lg">
+                                <p className="font-semibold text-[#2D3139]">{point.tamDonemEtiketi}</p>
+                                <p className="mt-1 text-zinc-600">Günlük tüketim: {formatCubicMeters(point.tuketimM3)}</p>
+                                <p className="text-zinc-600">Son endeks: {formatCubicMeters(point.endeksM3)}</p>
+                              </div>
+                            )
+                          }}
+                        />
+                        <Area
+                          dataKey="tuketimM3"
+                          fill="#FFD45C"
+                          fillOpacity={0.3}
+                          name="Günlük tüketim"
+                          stroke="#EAB308"
+                          strokeWidth={2}
+                          type="monotone"
+                        />
+                      </AreaChart>
+                    )}
                   </ResponsiveContainer>
                 ) : (
                   <div className="flex h-full items-center justify-center rounded-xl bg-[#FAF9F5] px-5 text-center text-sm text-zinc-600">

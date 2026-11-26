@@ -28,7 +28,6 @@ public class DuyuruController {
     private final DuyuruService duyuruService;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
     public ResponseEntity<List<DuyuruResponse>> aktifDuyurulariGetir() {
         return ResponseEntity.ok(duyuruService.aktifDuyurulariGetir());
     }
@@ -40,7 +39,6 @@ public class DuyuruController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
     public ResponseEntity<DuyuruResponse> duyuruGetir(@PathVariable Long id) {
         return ResponseEntity.ok(duyuruService.duyuruGetir(id));
     }

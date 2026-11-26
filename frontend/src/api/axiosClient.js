@@ -17,12 +17,15 @@ axiosClient.interceptors.response.use(
   (response) => response,
   (error) => {
     const requestUrl = error.config?.url || ''
+    const requestMethod = error.config?.method?.toLowerCase()
     const isPublicAuthRequest = /\/auth\/(login|register)(?:[?#]|$)/.test(requestUrl)
+    const isPublicAnnouncementRequest = requestMethod === 'get'
+      && /\/duyurular(?:\/[^/?#]+)?(?:[?#]|$)/.test(requestUrl)
 
-    if (error.response?.status === 401 && !isPublicAuthRequest) {
+    if (error.response?.status === 401 && !isPublicAuthRequest && !isPublicAnnouncementRequest) {
       localStorage.removeItem('token')
       localStorage.removeItem('user')
-      if (window.location.pathname !== '/login') {
+      if (window.location.pathname !== '/login' && window.location.pathname !== '/') {
         window.location.assign('/login')
       }
     }

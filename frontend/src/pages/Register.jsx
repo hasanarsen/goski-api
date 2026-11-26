@@ -43,6 +43,12 @@ export default function Register() {
   return (
     <main className="auth-pattern flex min-h-screen items-center justify-center px-4 py-10">
       <section className="w-full max-w-md rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_20px_60px_-24px_rgba(45,49,57,0.2)] sm:p-9">
+        <Link
+          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#3F3F46] transition hover:text-[#2D3139]"
+          to="/"
+        >
+          ← Ana Sayfaya Dön
+        </Link>
         <div className="mb-8 text-center">
           <BrandMark />
           <h1 className="mt-5 text-2xl font-bold tracking-tight text-[#2D3139]">Hesap oluşturun</h1>

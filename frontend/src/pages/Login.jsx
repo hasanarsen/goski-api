@@ -48,6 +48,12 @@ export default function Login() {
 
   return (
     <AuthPage>
+      <Link
+        className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#3F3F46] transition hover:text-[#2D3139]"
+        to="/"
+      >
+        ← Ana Sayfaya Dön
+      </Link>
       <div className="mb-8 text-center">
         <BrandMark />
         <h1 className="mt-5 text-2xl font-bold tracking-tight text-[#2D3139]">Hesabınıza giriş yapın</h1>
