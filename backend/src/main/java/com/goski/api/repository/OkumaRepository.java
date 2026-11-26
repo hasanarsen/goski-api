@@ -10,7 +10,17 @@ public interface OkumaRepository extends JpaRepository<Okuma, Long> {
 
     Optional<Okuma> findFirstBySayacIdOrderByOkumaZamaniDesc(Long sayacId);
 
+    Optional<Okuma> findFirstBySayacIdAndOkumaZamaniBeforeOrderByOkumaZamaniDesc(
+            Long sayacId,
+            OffsetDateTime okumaZamani
+    );
+
     boolean existsBySayacIdAndOkumaZamani(Long sayacId, OffsetDateTime okumaZamani);
+
+    List<Okuma> findByOkumaZamaniGreaterThanEqualAndOkumaZamaniLessThan(
+            OffsetDateTime baslangicZamani,
+            OffsetDateTime bitisZamani
+    );
 
     List<Okuma> findBySayacIdAndOkumaZamaniAfterOrderByOkumaZamaniDesc(
             Long sayacId,

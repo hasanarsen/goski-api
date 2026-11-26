@@ -36,6 +36,7 @@ public class OkumaService {
     private final OkumaRepository okumaRepository;
     private final SayacRepository sayacRepository;
     private final KullaniciRepository kullaniciRepository;
+    private final RedisMetrikService redisMetrikService;
 
     public List<OkumaResponse> getAll() {
         return okumaRepository.findAll().stream()
@@ -110,7 +111,14 @@ public class OkumaService {
                 .kaynak(request.kaynak())
                 .okuyanPersonel(okuyanPersonel)
                 .build();
-        return toResponse(okumaRepository.save(okuma));
+        Okuma kaydedilenOkuma = okumaRepository.save(okuma);
+        redisMetrikService.yeniOkumaKaydedildi(
+                sayac.getId(),
+                kaydedilenOkuma.getDegerM3(),
+                kaydedilenOkuma.getOkumaZamani(),
+                oncekiOkuma.map(Okuma::getDegerM3).orElse(null)
+        );
+        return toResponse(kaydedilenOkuma);
     }
 
     @Transactional

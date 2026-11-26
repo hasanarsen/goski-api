@@ -12,6 +12,8 @@ import com.goski.api.repository.TarifeKademeRepository;
 import com.goski.api.repository.TarifeRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +25,7 @@ public class TarifeService {
     private final TarifeRepository tarifeRepository;
     private final TarifeKademeRepository tarifeKademeRepository;
 
+    @Cacheable("tarifeler")
     public List<TarifeResponse> getAll() {
         return tarifeRepository.findAll().stream()
                 .map(this::toResponse)
@@ -34,6 +37,7 @@ public class TarifeService {
     }
 
     @Transactional
+    @CacheEvict(value = "tarifeler", allEntries = true)
     public TarifeResponse create(TarifeCreateRequest request) {
         validateValidityPeriod(request);
         Tarife tarife = Tarife.builder()
@@ -47,6 +51,7 @@ public class TarifeService {
     }
 
     @Transactional
+    @CacheEvict(value = "tarifeler", allEntries = true)
     public TarifeResponse update(Long id, TarifeCreateRequest request) {
         validateValidityPeriod(request);
         Tarife tarife = findTarife(id);
@@ -59,6 +64,7 @@ public class TarifeService {
     }
 
     @Transactional
+    @CacheEvict(value = "tarifeler", allEntries = true)
     public TarifeKademeResponse addKademe(Long tarifeId, TarifeKademeRequest request) {
         if (request.ustLimitM3() != null
                 && request.ustLimitM3().compareTo(request.altLimitM3()) <= 0) {
