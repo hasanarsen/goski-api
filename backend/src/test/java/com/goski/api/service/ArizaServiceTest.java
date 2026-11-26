@@ -16,6 +16,7 @@ import com.goski.api.entity.Ariza;
 import com.goski.api.entity.Kullanici;
 import com.goski.api.entity.enums.ArizaDurum;
 import com.goski.api.entity.enums.ArizaKategori;
+import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.Rol;
 import com.goski.api.exception.BusinessException;
 import com.goski.api.repository.AboneRepository;
@@ -46,6 +47,9 @@ class ArizaServiceTest {
 
     @Mock
     private jakarta.persistence.EntityManager entityManager;
+
+    @Mock
+    private BildirimService bildirimService;
 
     @InjectMocks
     private ArizaService arizaService;
@@ -193,6 +197,12 @@ class ArizaServiceTest {
         assertEquals(personel.getEmail(), response.atananPersonelEmail());
         assertNotNull(ariza.getCozumZamani());
         assertEquals(ariza.getCozumZamani(), response.cozumZamani());
+        verify(bildirimService).kullaniciyaBildirimOlustur(
+                ariza.getAbone().getKullanici(),
+                "Arıza talebiniz çözüldü",
+                "\"Başlık\" başlıklı arıza talebiniz çözüldü.",
+                BildirimTuru.ARIZA
+        );
     }
 
     @Test
