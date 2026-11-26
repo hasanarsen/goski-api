@@ -111,10 +111,10 @@ export default function Bildirimler() {
               className={`relative overflow-hidden rounded-2xl border p-5 shadow-sm ${
                 bildirim.okundu
                   ? 'border-zinc-200/80 bg-white'
-                  : 'border-[#FFC629]/50 bg-[#FFC629]/[0.08]'
+                  : 'border-[#FFD45C]/50 bg-[#FFD45C]/[0.08]'
               }`}
             >
-              {!bildirim.okundu && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-[#FFC629]" />}
+              {!bildirim.okundu && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-[#FFD45C]" />}
               <div className="flex flex-col gap-4 pl-2 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex gap-3">
                   <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#3F3F46]">
@@ -149,7 +149,7 @@ export default function Bildirimler() {
         </div>
       ) : (
         <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center">
-          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#FFC629]/25 text-[#2D3139]">
+          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#FFD45C]/25 text-[#2D3139]">
             <Bell aria-hidden="true" className="size-5" />
           </span>
           <p className="mt-4 text-sm text-zinc-600">Henüz bildiriminiz bulunmuyor.</p>

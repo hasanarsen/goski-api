@@ -56,7 +56,7 @@ export default function Register() {
               <Mail aria-hidden="true" className="absolute left-3 top-1/2 size-[18px] -translate-y-1/2 text-zinc-400" />
               <input
                 autoComplete="email"
-                className="w-full rounded-xl border border-zinc-200 bg-white py-3 pl-10 pr-3 text-sm outline-none transition placeholder:text-zinc-400 focus:border-[#F2B705] focus:ring-4 focus:ring-[#FFC629]/20"
+                className="w-full rounded-xl border border-zinc-200 bg-white py-3 pl-10 pr-3 text-sm outline-none transition placeholder:text-zinc-400 focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="ornek@eposta.com"
                 required
@@ -71,7 +71,7 @@ export default function Register() {
               <LockKeyhole aria-hidden="true" className="absolute left-3 top-1/2 size-[18px] -translate-y-1/2 text-zinc-400" />
               <input
                 autoComplete="new-password"
-                className="w-full rounded-xl border border-zinc-200 bg-white py-3 pl-10 pr-3 text-sm outline-none transition placeholder:text-zinc-400 focus:border-[#F2B705] focus:ring-4 focus:ring-[#FFC629]/20"
+                className="w-full rounded-xl border border-zinc-200 bg-white py-3 pl-10 pr-3 text-sm outline-none transition placeholder:text-zinc-400 focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
                 minLength={6}
                 onChange={(event) => setSifre(event.target.value)}
                 placeholder="En az 6 karakter"
@@ -82,7 +82,7 @@ export default function Register() {
             </span>
           </label>
           <button
-            className="flex w-full items-center justify-center rounded-xl bg-[#FFC629] px-4 py-3 text-sm font-bold text-[#2D3139] transition hover:bg-[#F2B705] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center rounded-xl bg-[#FFD45C] px-4 py-3 text-sm font-bold text-[#2D3139] transition hover:bg-[#F5C23B] disabled:cursor-not-allowed disabled:opacity-60"
             disabled={submitting}
             type="submit"
           >
@@ -91,7 +91,7 @@ export default function Register() {
         </form>
         <p className="mt-6 text-center text-sm text-zinc-600">
           Zaten hesabınız var mı?{' '}
-          <Link className="font-semibold text-[#2D3139] underline decoration-[#FFC629] decoration-2 underline-offset-4 hover:text-[#3F3F46]" to="/login">
+          <Link className="font-semibold text-[#2D3139] underline decoration-[#FFD45C] decoration-2 underline-offset-4 hover:text-[#3F3F46]" to="/login">
             Giriş Yap
           </Link>
         </p>

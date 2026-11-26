@@ -20,7 +20,7 @@ function SummaryCard({ label, value, icon: Icon }) {
         <p className="text-sm font-medium text-[#3F3F46]">{label}</p>
         <p className="mt-2 text-2xl font-bold text-[#2D3139]">{value}</p>
       </div>
-      <span className="flex size-10 items-center justify-center rounded-xl bg-[#FFC629]/25 text-[#2D3139]">
+      <span className="flex size-10 items-center justify-center rounded-xl bg-[#FFD45C]/25 text-[#2D3139]">
         <Icon aria-hidden="true" className="size-5" />
       </span>
     </article>
@@ -116,7 +116,7 @@ export default function Faturalar() {
           <label className="text-xs font-semibold text-[#3F3F46]">
             Durum
             <select
-              className="ml-2 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-[#2D3139] outline-none focus:border-[#F2B705] focus:ring-4 focus:ring-[#FFC629]/20"
+              className="ml-2 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-[#2D3139] outline-none focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
               onChange={(event) => setFilter(event.target.value)}
               value={filter}
             >

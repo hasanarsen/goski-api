@@ -85,7 +85,7 @@ export default function Duyurular() {
           <span className="sr-only">Duyuru ara</span>
           <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
           <input
-            className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-10 pr-3 text-sm text-[#2D3139] outline-none focus:border-[#F2B705] focus:ring-4 focus:ring-[#FFC629]/20"
+            className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-10 pr-3 text-sm text-[#2D3139] outline-none focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Duyurularda ara"
             type="search"
@@ -95,7 +95,7 @@ export default function Duyurular() {
         <label className="text-xs font-semibold text-[#3F3F46]">
           Kategori
           <select
-            className="ml-2 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-[#2D3139] outline-none focus:border-[#F2B705] focus:ring-4 focus:ring-[#FFC629]/20"
+            className="ml-2 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-[#2D3139] outline-none focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
             onChange={(event) => setCategory(event.target.value)}
             value={category}
           >

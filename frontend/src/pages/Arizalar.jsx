@@ -108,7 +108,7 @@ export default function Arizalar() {
             <label className="text-sm font-semibold text-[#3F3F46]">
               Abonelik
               <select
-                className="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-3 py-3 text-sm font-normal text-[#2D3139] outline-none focus:border-[#F2B705] focus:ring-4 focus:ring-[#FFC629]/20"
+                className="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-3 py-3 text-sm font-normal text-[#2D3139] outline-none focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
                 onChange={(event) => setAboneId(event.target.value)}
                 required
                 value={aboneId}
@@ -121,7 +121,7 @@ export default function Arizalar() {
             <label className="text-sm font-semibold text-[#3F3F46]">
               Kategori
               <select
-                className="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-3 py-3 text-sm font-normal text-[#2D3139] outline-none focus:border-[#F2B705] focus:ring-4 focus:ring-[#FFC629]/20"
+                className="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-3 py-3 text-sm font-normal text-[#2D3139] outline-none focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
                 onChange={(event) => setKategori(event.target.value)}
                 value={kategori}
               >
@@ -131,7 +131,7 @@ export default function Arizalar() {
             <label className="text-sm font-semibold text-[#3F3F46] md:col-span-2">
               Başlık
               <input
-                className="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-3 py-3 text-sm font-normal text-[#2D3139] outline-none focus:border-[#F2B705] focus:ring-4 focus:ring-[#FFC629]/20"
+                className="mt-2 block w-full rounded-xl border border-zinc-200 bg-white px-3 py-3 text-sm font-normal text-[#2D3139] outline-none focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
                 maxLength={255}
                 onChange={(event) => setBaslik(event.target.value)}
                 required
@@ -141,7 +141,7 @@ export default function Arizalar() {
             <label className="text-sm font-semibold text-[#3F3F46] md:col-span-2">
               Açıklama
               <textarea
-                className="mt-2 block min-h-28 w-full resize-y rounded-xl border border-zinc-200 bg-white px-3 py-3 text-sm font-normal text-[#2D3139] outline-none focus:border-[#F2B705] focus:ring-4 focus:ring-[#FFC629]/20"
+                className="mt-2 block min-h-28 w-full resize-y rounded-xl border border-zinc-200 bg-white px-3 py-3 text-sm font-normal text-[#2D3139] outline-none focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
                 maxLength={5000}
                 onChange={(event) => setAciklama(event.target.value)}
                 required

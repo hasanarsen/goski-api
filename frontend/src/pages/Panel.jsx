@@ -35,7 +35,7 @@ function SummaryCard({ icon: Icon, label, value, detail }) {
           <p className="mt-2 text-2xl font-bold tracking-tight text-[#2D3139]">{value}</p>
           {detail && <p className="mt-1 text-xs text-zinc-500">{detail}</p>}
         </div>
-        <span className="flex size-10 items-center justify-center rounded-xl bg-[#FFC629]/25 text-[#2D3139]">
+        <span className="flex size-10 items-center justify-center rounded-xl bg-[#FFD45C]/25 text-[#2D3139]">
           <Icon aria-hidden="true" className="size-5" />
         </span>
       </div>
@@ -182,7 +182,7 @@ export default function Panel() {
                     <label className="text-xs font-semibold text-[#3F3F46]">
                       Sayaç
                       <select
-                        className="mt-1.5 block min-w-48 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-[#2D3139] outline-none focus:border-[#F2B705] focus:ring-4 focus:ring-[#FFC629]/20"
+                        className="mt-1.5 block min-w-48 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-[#2D3139] outline-none focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
                         onChange={(event) => setSelectedSayacId(event.target.value)}
                         value={selectedSayacId}
                       >
@@ -197,7 +197,7 @@ export default function Panel() {
                   <label className="text-xs font-semibold text-[#3F3F46]">
                     Başlangıç tarihi
                     <input
-                      className="mt-1.5 block rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-[#2D3139] outline-none focus:border-[#F2B705] focus:ring-4 focus:ring-[#FFC629]/20"
+                      className="mt-1.5 block rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-[#2D3139] outline-none focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
                       max={bitis || undefined}
                       onChange={(event) => setBaslangic(event.target.value)}
                       type="date"
@@ -207,7 +207,7 @@ export default function Panel() {
                   <label className="text-xs font-semibold text-[#3F3F46]">
                     Bitiş tarihi
                     <input
-                      className="mt-1.5 block rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-[#2D3139] outline-none focus:border-[#F2B705] focus:ring-4 focus:ring-[#FFC629]/20"
+                      className="mt-1.5 block rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-[#2D3139] outline-none focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
                       min={baslangic || undefined}
                       onChange={(event) => setBitis(event.target.value)}
                       type="date"
@@ -241,7 +241,7 @@ export default function Panel() {
                       <Legend
                         formatter={(value) => (value === 'tuketimM3' ? 'Tüketim (m³)' : 'Endeks (m³)')}
                       />
-                      <Bar dataKey="tuketimM3" fill="#FFC629" name="tuketimM3" radius={[5, 5, 0, 0]} />
+                      <Bar dataKey="tuketimM3" fill="#FFD45C" name="tuketimM3" radius={[5, 5, 0, 0]} />
                       <Bar dataKey="endeksM3" fill="#2D3139" name="endeksM3" radius={[5, 5, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -254,7 +254,7 @@ export default function Panel() {
             </section>
           ) : (
             <section className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center">
-              <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#FFC629]/25 text-[#2D3139]">
+              <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-[#FFD45C]/25 text-[#2D3139]">
                 <Droplets aria-hidden="true" className="size-6" />
               </span>
               <h2 className="mt-4 text-lg font-bold text-[#2D3139]">Henüz sayaç kaydınız yok</h2>

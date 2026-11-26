@@ -51,7 +51,7 @@ function Sidebar({ mobileOpen, closeMobile }) {
         className={({ isActive }) =>
           `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
             isActive
-              ? 'bg-[#2D3139] text-[#FFC629] shadow-sm'
+              ? 'bg-[#2D3139] text-[#FFD45C] shadow-sm'
               : 'text-[#2D3139]/85 hover:bg-black/5 hover:text-[#2D3139]'
           }`
         }
@@ -73,13 +73,13 @@ function Sidebar({ mobileOpen, closeMobile }) {
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-[#FFC629] px-4 py-5 text-[#2D3139] transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-[#FFD45C] px-4 py-5 text-[#2D3139] transition-transform duration-200 lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex h-12 items-center justify-between px-1">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-[#2D3139] text-[#FFC629]">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-[#2D3139] text-[#FFD45C]">
               <Hexagon aria-hidden="true" className="size-5 stroke-[2.4]" />
             </span>
             <span className="text-base font-extrabold tracking-tight">GoSKİ Portal</span>
@@ -180,7 +180,7 @@ export default function Layout() {
             >
               <Bell className="size-5" />
               {unreadCount > 0 && (
-                <span className="absolute right-1 top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[#FFC629] px-1 text-[10px] font-bold text-[#2D3139]">
+                <span className="absolute right-1 top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[#FFD45C] px-1 text-[10px] font-bold text-[#2D3139]">
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}

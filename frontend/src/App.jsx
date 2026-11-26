@@ -1,7 +1,13 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
-import { PageHeader } from './components/ui/PageHeader.jsx'
 import { useAuth } from './context/useAuth.js'
+import AdminAboneler from './pages/AdminAboneler.jsx'
+import AdminArizalar from './pages/AdminArizalar.jsx'
+import AdminBildirimler from './pages/AdminBildirimler.jsx'
+import AdminDashboard from './pages/AdminDashboard.jsx'
+import AdminDuyurular from './pages/AdminDuyurular.jsx'
+import AdminOkumalar from './pages/AdminOkumalar.jsx'
+import AdminTarifeler from './pages/AdminTarifeler.jsx'
 import Arizalar from './pages/Arizalar.jsx'
 import Bildirimler from './pages/Bildirimler.jsx'
 import Duyurular, { DuyuruDetay } from './pages/Duyurular.jsx'
@@ -10,29 +16,6 @@ import Login from './pages/Login.jsx'
 import Panel from './pages/Panel.jsx'
 import Register from './pages/Register.jsx'
 import ProtectedRoute from './routes/ProtectedRoute.jsx'
-
-const adminPages = [
-  ['/admin/dashboard', 'Dashboard', 'İdare operasyonlarına genel bakış.'],
-  ['/admin/aboneler', 'Abone & Sayaç', 'Aboneleri ve sayaç kayıtlarını yönetin.'],
-  ['/admin/okumalar', 'Sayaç Okuma', 'Sayaç okuma kayıtlarını yönetin.'],
-  ['/admin/arizalar', 'Arıza Yönetimi', 'Arıza bildirimlerini inceleyip yönetin.'],
-  ['/admin/duyurular', 'Duyuru Yönetimi', 'Abone duyurularını yönetin.'],
-  ['/admin/tarifeler', 'Tarife Yönetimi', 'Tarife ve kademe bilgilerini yönetin.'],
-  ['/admin/bildirimler', 'Bildirim Gönder', 'Abonelere bildirim gönderin.'],
-]
-
-function Placeholder({ title, description }) {
-  return (
-    <div className="space-y-6">
-      <PageHeader title={title} description={description} />
-      <section className="rounded-2xl border border-zinc-200/80 bg-white p-8 shadow-sm">
-        <p className="text-sm text-zinc-600">
-          Bu alan sonraki geliştirme adımlarında kullanıma açılacaktır.
-        </p>
-      </section>
-    </div>
-  )
-}
 
 function HomeRedirect() {
   const { user, loading } = useAuth()
@@ -64,17 +47,15 @@ export default function App() {
           <Route path="/duyurular" element={<Duyurular />} />
           <Route path="/duyurular/:id" element={<DuyuruDetay />} />
           <Route path="/bildirimler" element={<Bildirimler />} />
-          {adminPages.map(([path, title, description]) => (
-            <Route
-              key={path}
-              element={<ProtectedRoute allowedRoles={['PERSONEL', 'ADMIN']} />}
-            >
-              <Route
-                path={path}
-                element={<Placeholder title={title} description={description} />}
-              />
-            </Route>
-          ))}
+          <Route element={<ProtectedRoute allowedRoles={['PERSONEL', 'ADMIN']} />}>
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            <Route path="/admin/aboneler" element={<AdminAboneler />} />
+            <Route path="/admin/okumalar" element={<AdminOkumalar />} />
+            <Route path="/admin/arizalar" element={<AdminArizalar />} />
+            <Route path="/admin/duyurular" element={<AdminDuyurular />} />
+            <Route path="/admin/tarifeler" element={<AdminTarifeler />} />
+            <Route path="/admin/bildirimler" element={<AdminBildirimler />} />
+          </Route>
         </Route>
       </Route>
       <Route path="/" element={<HomeRedirect />} />
