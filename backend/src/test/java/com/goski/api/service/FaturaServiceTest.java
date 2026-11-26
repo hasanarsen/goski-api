@@ -19,6 +19,7 @@ import com.goski.api.entity.Sayac;
 import com.goski.api.entity.Tarife;
 import com.goski.api.entity.TarifeKademe;
 import com.goski.api.entity.enums.AboneTipi;
+import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.FaturaDurum;
 import com.goski.api.entity.enums.OdemeYontem;
 import com.goski.api.entity.enums.Rol;
@@ -71,6 +72,9 @@ class FaturaServiceTest {
 
     @Mock
     private TransactionTemplate transactionTemplate;
+
+    @Mock
+    private BildirimService bildirimService;
 
     @InjectMocks
     private FaturaService faturaService;
@@ -148,6 +152,12 @@ class FaturaServiceTest {
         ArgumentCaptor<Fatura> faturaCaptor = ArgumentCaptor.forClass(Fatura.class);
         verify(faturaRepository).save(faturaCaptor.capture());
         assertEquals(FaturaDurum.BEKLIYOR, faturaCaptor.getValue().getDurum());
+        verify(bildirimService).kullaniciyaBildirimOlustur(
+                sayac.getAbone().getKullanici(),
+                "Yeni faturanız oluşturuldu",
+                "2025-01-01 - 2025-02-01 dönemi için 90.00 TL tutarında faturanız oluşturuldu.",
+                BildirimTuru.FATURA
+        );
     }
 
     @Test

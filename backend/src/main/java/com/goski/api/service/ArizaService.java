@@ -6,6 +6,7 @@ import com.goski.api.entity.Abone;
 import com.goski.api.entity.Ariza;
 import com.goski.api.entity.Kullanici;
 import com.goski.api.entity.enums.ArizaDurum;
+import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.Rol;
 import com.goski.api.exception.BusinessException;
 import com.goski.api.exception.ResourceNotFoundException;
@@ -28,6 +29,7 @@ public class ArizaService {
     private final AboneRepository aboneRepository;
     private final KullaniciRepository kullaniciRepository;
     private final EntityManager entityManager;
+    private final BildirimService bildirimService;
 
     @Transactional
     public ArizaResponse arizaOlustur(ArizaCreateRequest request, String email) {
@@ -97,7 +99,14 @@ public class ArizaService {
         }
         ariza.setDurum(ArizaDurum.COZULDU);
         ariza.setCozumZamani(OffsetDateTime.now());
-        return toResponse(arizaRepository.save(ariza));
+        Ariza cozulmusAriza = arizaRepository.save(ariza);
+        bildirimService.kullaniciyaBildirimOlustur(
+                ariza.getAbone().getKullanici(),
+                "Arıza talebiniz çözüldü",
+                "\"" + ariza.getBaslik() + "\" başlıklı arıza talebiniz çözüldü.",
+                BildirimTuru.ARIZA
+        );
+        return toResponse(cozulmusAriza);
     }
 
     private Ariza findAriza(Long arizaId) {

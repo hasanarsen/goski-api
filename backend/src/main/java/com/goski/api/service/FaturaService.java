@@ -10,6 +10,7 @@ import com.goski.api.entity.Odeme;
 import com.goski.api.entity.Sayac;
 import com.goski.api.entity.Tarife;
 import com.goski.api.entity.TarifeKademe;
+import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.FaturaDurum;
 import com.goski.api.entity.enums.OdemeYontem;
 import com.goski.api.entity.enums.Rol;
@@ -50,6 +51,7 @@ public class FaturaService {
     private final TarifeKademeRepository tarifeKademeRepository;
     private final KullaniciRepository kullaniciRepository;
     private final TransactionTemplate transactionTemplate;
+    private final BildirimService bildirimService;
 
     public BigDecimal kademeliTutarHesapla(
             BigDecimal tuketimM3,
@@ -112,7 +114,15 @@ public class FaturaService {
                 .sonOdemeTarihi(LocalDate.now().plusDays(15))
                 .durum(FaturaDurum.BEKLIYOR)
                 .build();
-        return toResponse(faturaRepository.save(fatura));
+        Fatura kaydedilenFatura = faturaRepository.save(fatura);
+        bildirimService.kullaniciyaBildirimOlustur(
+                abone.getKullanici(),
+                "Yeni faturanız oluşturuldu",
+                donemBaslangic + " - " + donemBitis + " dönemi için "
+                        + fatura.getTutar() + " TL tutarında faturanız oluşturuldu.",
+                BildirimTuru.FATURA
+        );
+        return toResponse(kaydedilenFatura);
     }
 
     public int tumAktifSayaclarIcinFaturaUret() {
