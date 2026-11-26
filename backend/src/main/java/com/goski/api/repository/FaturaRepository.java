@@ -4,11 +4,12 @@ import com.goski.api.entity.Fatura;
 import com.goski.api.entity.enums.FaturaDurum;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface FaturaRepository extends JpaRepository<Fatura, Long> {
 
-    boolean existsBySayacIdAndDonemBitis(Long sayacId, LocalDate donemBitis);
+    Optional<Fatura> findFirstBySayacIdOrderByDonemBitisDesc(Long sayacId);
 
     List<Fatura> findByDurumAndSonOdemeTarihiBefore(FaturaDurum durum, LocalDate tarih);
 

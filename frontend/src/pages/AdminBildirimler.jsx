@@ -8,8 +8,9 @@ import { inputClass, panelClass, primaryButtonClass } from './adminShared.js'
 const types = ['FATURA', 'ARIZA', 'DUYURU', 'GENEL']
 
 export default function AdminBildirimler() {
-  const [aboneler, setAboneler] = useState([])
+  const [kullanicilar, setKullanicilar] = useState([])
   const [kullaniciId, setKullaniciId] = useState('')
+  const [kullaniciSearch, setKullaniciSearch] = useState('')
   const [hedef, setHedef] = useState('toplu')
   const [baslik, setBaslik] = useState('')
   const [mesaj, setMesaj] = useState('')
@@ -21,12 +22,17 @@ export default function AdminBildirimler() {
 
   useEffect(() => {
     let active = true
-    axiosClient.get('/aboneler')
-      .then(({ data }) => { if (active) setAboneler(data || []) })
-      .catch((error) => { if (active) setErrorMessage(getErrorMessage(error, 'Abone listesi yüklenemedi.')) })
+    axiosClient.get('/kullanicilar')
+      .then(({ data }) => { if (active) setKullanicilar(data || []) })
+      .catch((error) => { if (active) setErrorMessage(getErrorMessage(error, 'Kullanıcı listesi yüklenemedi.')) })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [])
+  const filteredKullanicilar = kullanicilar.filter((kullanici) =>
+    String(kullanici.id) === kullaniciId
+    || `${kullanici.email} ${kullanici.rol}`.toLocaleLowerCase('tr-TR')
+      .includes(kullaniciSearch.trim().toLocaleLowerCase('tr-TR'))
+  )
 
   async function submit(event) {
     event.preventDefault()
@@ -57,8 +63,8 @@ export default function AdminBildirimler() {
             <label className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 ${hedef === 'tekil' ? 'border-[#FFD45C] bg-[#FFD45C]/20' : 'border-zinc-200'}`}><input checked={hedef === 'tekil'} name="hedef" onChange={() => setHedef('tekil')} type="radio" /><span className="text-sm font-semibold text-[#2D3139]">Belirli Kullanıcıya Gönder</span></label>
           </fieldset>
           {hedef === 'tekil' && <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-sm font-semibold text-[#3F3F46]">Kullanıcı ID<input className={inputClass} min="1" onChange={(e) => setKullaniciId(e.target.value)} required type="number" value={kullaniciId} /></label>
-            <label className="text-sm font-semibold text-[#3F3F46]">Abone Yardımcı Seçicisi<select className={inputClass} onChange={(e) => setKullaniciId(e.target.value)} value={aboneler.some((abone) => String(abone.kullaniciId) === kullaniciId) ? kullaniciId : ''}><option value="">Abone seçin (isteğe bağlı)</option>{aboneler.map((abone) => <option key={abone.id} value={abone.kullaniciId}>{abone.aboneNo} · {abone.adSoyad} ({abone.kullaniciEmail})</option>)}</select>{loading && <span className="mt-1 block text-xs text-zinc-500">Aboneler yükleniyor…</span>}</label>
+            <label className="text-sm font-semibold text-[#3F3F46]">Kullanıcı e-postasında ara<input className={inputClass} onChange={(event) => setKullaniciSearch(event.target.value)} placeholder="E-posta veya rol ile ara" value={kullaniciSearch} /></label>
+            <label className="text-sm font-semibold text-[#3F3F46]">Kullanıcı<select className={inputClass} onChange={(event) => setKullaniciId(event.target.value)} required value={kullaniciId}><option value="">Kullanıcı seçin</option>{filteredKullanicilar.map((kullanici) => <option key={kullanici.id} value={kullanici.id}>{kullanici.email} · {kullanici.rol} (#{kullanici.id})</option>)}</select>{loading && <span className="mt-1 block text-xs text-zinc-500">Kullanıcılar yükleniyor…</span>}</label>
           </div>}
           <label className="block text-sm font-semibold text-[#3F3F46]">Başlık<input className={inputClass} maxLength="200" onChange={(e) => setBaslik(e.target.value)} required value={baslik} /></label>
           <label className="block text-sm font-semibold text-[#3F3F46]">Mesaj<textarea className={`${inputClass} min-h-32`} onChange={(e) => setMesaj(e.target.value)} required value={mesaj} /></label>

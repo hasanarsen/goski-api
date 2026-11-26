@@ -22,7 +22,9 @@ export default function AdminAboneler() {
   const [tab, setTab] = useState('aboneler')
   const [aboneler, setAboneler] = useState([])
   const [sayaclar, setSayaclar] = useState([])
+  const [kullanicilar, setKullanicilar] = useState([])
   const [search, setSearch] = useState('')
+  const [kullaniciSearch, setKullaniciSearch] = useState('')
   const [aboneForm, setAboneForm] = useState(null)
   const [sayacForm, setSayacForm] = useState(null)
   const [errorMessage, setErrorMessage] = useState('')
@@ -33,14 +35,16 @@ export default function AdminAboneler() {
   const fetchData = useCallback(async () => Promise.all([
     axiosClient.get('/aboneler'),
     axiosClient.get('/sayaclar'),
+    axiosClient.get('/kullanicilar', { params: { rol: 'ABONE' } }),
   ]), [])
 
   const loadData = useCallback(async () => {
     setErrorMessage('')
     try {
-      const [aboneResult, sayacResult] = await fetchData()
+      const [aboneResult, sayacResult, kullaniciResult] = await fetchData()
       setAboneler(aboneResult.data || [])
       setSayaclar(sayacResult.data || [])
+      setKullanicilar(kullaniciResult.data || [])
     } catch (error) {
       setErrorMessage(getErrorMessage(error, 'Abone ve sayaç kayıtları yüklenemedi.'))
     } finally {
@@ -51,10 +55,11 @@ export default function AdminAboneler() {
   useEffect(() => {
     let active = true
     fetchData()
-      .then(([aboneResult, sayacResult]) => {
+      .then(([aboneResult, sayacResult, kullaniciResult]) => {
         if (!active) return
         setAboneler(aboneResult.data || [])
         setSayaclar(sayacResult.data || [])
+        setKullanicilar(kullaniciResult.data || [])
       })
       .catch((error) => { if (active) setErrorMessage(getErrorMessage(error, 'Abone ve sayaç kayıtları yüklenemedi.')) })
       .finally(() => { if (active) setLoading(false) })
@@ -69,6 +74,10 @@ export default function AdminAboneler() {
     const query = search.trim().toLocaleLowerCase('tr-TR')
     return sayaclar.filter((sayac) => `${sayac.seriNo} ${sayac.aboneNo} ${sayac.aboneAdSoyad} ${sayac.konum}`.toLocaleLowerCase('tr-TR').includes(query))
   }, [sayaclar, search])
+  const filteredKullanicilar = useMemo(() => {
+    const query = kullaniciSearch.trim().toLocaleLowerCase('tr-TR')
+    return kullanicilar.filter((kullanici) => kullanici.email.toLocaleLowerCase('tr-TR').includes(query))
+  }, [kullanicilar, kullaniciSearch])
 
   async function submitAbone(event) {
     event.preventDefault()
@@ -144,14 +153,22 @@ export default function AdminAboneler() {
       <section className={panelClass}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <label className="relative flex-1 sm:max-w-md"><span className="sr-only">Kayıtlarda ara</span><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" /><input className={`${inputClass} mt-0 pl-10`} onChange={(event) => setSearch(event.target.value)} placeholder={tab === 'aboneler' ? 'Abone ara' : 'Sayaç ara'} value={search} /></label>
-          <button className={primaryButtonClass} onClick={() => tab === 'aboneler' ? setAboneForm({ ...emptyAbone }) : setSayacForm({ ...emptySayac, aboneId: aboneler[0]?.id || '' })} type="button"><Plus className="size-4" /> Yeni {tab === 'aboneler' ? 'Abone' : 'Sayaç'}</button>
+          <button className={primaryButtonClass} onClick={() => { setKullaniciSearch(''); tab === 'aboneler' ? setAboneForm({ ...emptyAbone }) : setSayacForm({ ...emptySayac, aboneId: aboneler[0]?.id || '' }) }} type="button"><Plus className="size-4" /> Yeni {tab === 'aboneler' ? 'Abone' : 'Sayaç'}</button>
         </div>
       </section>
 
       {aboneForm && tab === 'aboneler' && (
         <form className={`${panelClass} grid gap-4 sm:grid-cols-2`} onSubmit={submitAbone}>
           <h2 className="text-lg font-bold sm:col-span-2">{aboneForm.id ? 'Abone Düzenle' : 'Yeni Abone'}</h2>
-          <Field label="Kullanıcı ID"><input className={inputClass} min="1" onChange={(e) => setAboneForm({ ...aboneForm, kullaniciId: e.target.value })} required type="number" value={aboneForm.kullaniciId} /></Field>
+          <Field label="Abone Kullanıcısı">
+            <input aria-label="Kullanıcı e-postasında ara" className={inputClass} onChange={(event) => setKullaniciSearch(event.target.value)} placeholder="E-posta ile ara" value={kullaniciSearch} />
+            <select className={inputClass} onChange={(event) => setAboneForm({ ...aboneForm, kullaniciId: event.target.value })} required value={aboneForm.kullaniciId}>
+              <option value="">Kullanıcı seçin</option>
+              {aboneForm.kullaniciId && !filteredKullanicilar.some((kullanici) => String(kullanici.id) === String(aboneForm.kullaniciId)) && <option value={aboneForm.kullaniciId}>{kullanicilar.find((kullanici) => String(kullanici.id) === String(aboneForm.kullaniciId))?.email || aboneForm.kullaniciEmail} (#{aboneForm.kullaniciId})</option>}
+              {filteredKullanicilar.map((kullanici) => <option key={kullanici.id} value={kullanici.id}>{kullanici.email} (#{kullanici.id})</option>)}
+            </select>
+            {!kullanicilar.length && <span className="mt-1 block text-xs text-zinc-500">Aktif abone rolündeki kullanıcı bulunamadı.</span>}
+          </Field>
           <Field label="Abone No"><input className={inputClass} maxLength="50" onChange={(e) => setAboneForm({ ...aboneForm, aboneNo: e.target.value })} required value={aboneForm.aboneNo} /></Field>
           <Field label="Ad Soyad"><input className={inputClass} maxLength="255" onChange={(e) => setAboneForm({ ...aboneForm, adSoyad: e.target.value })} required value={aboneForm.adSoyad} /></Field>
           <Field label="T.C. Kimlik No"><input className={inputClass} maxLength="11" minLength="11" pattern="[0-9]{11}" onChange={(e) => setAboneForm({ ...aboneForm, tcNo: e.target.value })} required value={aboneForm.tcNo} /></Field>
