@@ -2,17 +2,14 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import { PageHeader } from './components/ui/PageHeader.jsx'
 import { useAuth } from './context/useAuth.js'
+import Arizalar from './pages/Arizalar.jsx'
+import Bildirimler from './pages/Bildirimler.jsx'
+import Duyurular, { DuyuruDetay } from './pages/Duyurular.jsx'
+import Faturalar from './pages/Faturalar.jsx'
 import Login from './pages/Login.jsx'
+import Panel from './pages/Panel.jsx'
 import Register from './pages/Register.jsx'
 import ProtectedRoute from './routes/ProtectedRoute.jsx'
-
-const abonePages = [
-  ['/panel', 'Panelim', 'Tüketim ve abonelik bilgileriniz bir arada.'],
-  ['/faturalar', 'Faturalarım', 'Faturalarınızı görüntüleyin ve takip edin.'],
-  ['/arizalar', 'Arıza Bildir', 'Arıza bildirimlerinizi oluşturun ve takip edin.'],
-  ['/duyurular', 'Duyuru & Haberler', 'Güncel duyuru ve haberleri inceleyin.'],
-  ['/bildirimler', 'Bildirimler', 'Size gönderilen bildirimleri görüntüleyin.'],
-]
 
 const adminPages = [
   ['/admin/dashboard', 'Dashboard', 'İdare operasyonlarına genel bakış.'],
@@ -61,13 +58,12 @@ export default function App() {
       <Route path="/register" element={<Register />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
-          {abonePages.map(([path, title, description]) => (
-            <Route
-              key={path}
-              path={path}
-              element={<Placeholder title={title} description={description} />}
-            />
-          ))}
+          <Route path="/panel" element={<Panel />} />
+          <Route path="/faturalar" element={<Faturalar />} />
+          <Route path="/arizalar" element={<Arizalar />} />
+          <Route path="/duyurular" element={<Duyurular />} />
+          <Route path="/duyurular/:id" element={<DuyuruDetay />} />
+          <Route path="/bildirimler" element={<Bildirimler />} />
           {adminPages.map(([path, title, description]) => (
             <Route
               key={path}

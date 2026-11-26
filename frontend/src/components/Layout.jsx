@@ -51,8 +51,8 @@ function Sidebar({ mobileOpen, closeMobile }) {
         className={({ isActive }) =>
           `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
             isActive
-              ? 'bg-[#18181B] text-[#FFC629] shadow-sm'
-              : 'text-[#18181B]/80 hover:bg-black/5 hover:text-[#18181B]'
+              ? 'bg-[#2D3139] text-[#FFC629] shadow-sm'
+              : 'text-[#2D3139]/85 hover:bg-black/5 hover:text-[#2D3139]'
           }`
         }
       >
@@ -73,13 +73,13 @@ function Sidebar({ mobileOpen, closeMobile }) {
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-[#FFC629] px-4 py-5 text-[#18181B] transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-[#FFC629] px-4 py-5 text-[#2D3139] transition-transform duration-200 lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="flex h-12 items-center justify-between px-1">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-[#18181B] text-[#FFC629]">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-[#2D3139] text-[#FFC629]">
               <Hexagon aria-hidden="true" className="size-5 stroke-[2.4]" />
             </span>
             <span className="text-base font-extrabold tracking-tight">GoSKİ Portal</span>
@@ -95,23 +95,23 @@ function Sidebar({ mobileOpen, closeMobile }) {
 
         <div className="mt-9 flex-1 space-y-7 overflow-y-auto">
           <section aria-label="Abone menüsü">
-            <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#18181B]/55">
+            <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#3F3F46]/75">
               Abone
             </p>
             <nav className="space-y-1">{renderLinks(subscriberLinks)}</nav>
           </section>
           {['PERSONEL', 'ADMIN'].includes(user?.rol) && (
             <section aria-label="Yönetim menüsü">
-              <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#18181B]/55">
+              <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#3F3F46]/75">
                 Yönetim
               </p>
               <nav className="space-y-1">{renderLinks(managementLinks)}</nav>
             </section>
           )}
         </div>
-        <div className="mt-4 rounded-xl border border-[#18181B]/10 bg-white/40 p-3">
+        <div className="mt-4 rounded-xl border border-[#2D3139]/10 bg-white/40 p-3">
           <p className="truncate text-xs font-semibold">{user?.email}</p>
-          <p className="mt-1 text-[11px] text-[#18181B]/65">GoSKİ Abone Hizmetleri</p>
+          <p className="mt-1 text-[11px] text-[#3F3F46]/80">GoSKİ Abone Hizmetleri</p>
         </div>
         <span className="sr-only">{isManagement ? 'Yönetim sayfaları' : 'Abone sayfaları'}</span>
       </aside>
@@ -128,6 +128,12 @@ export default function Layout() {
 
   useEffect(() => {
     let active = true
+    const handleUnreadCountChanged = (event) => {
+      const count = Number(event.detail?.unreadCount)
+      if (Number.isFinite(count)) setUnreadCount(count)
+    }
+
+    window.addEventListener('goski:unread-count-changed', handleUnreadCountChanged)
     axiosClient
       .get('/bildirimler/okunmamis-sayisi')
       .then(({ data }) => {
@@ -139,6 +145,7 @@ export default function Layout() {
 
     return () => {
       active = false
+      window.removeEventListener('goski:unread-count-changed', handleUnreadCountChanged)
     }
   }, [])
 
@@ -148,7 +155,7 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] text-[#18181B]">
+    <div className="min-h-screen bg-[#FAF9F5] text-[#2D3139]">
       <Sidebar mobileOpen={mobileOpen} closeMobile={() => setMobileOpen(false)} />
       <div className="min-h-screen lg:ml-64">
         <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-zinc-200/80 bg-white px-4 sm:px-7">
@@ -167,13 +174,13 @@ export default function Layout() {
           <div className="flex items-center gap-2 sm:gap-4">
             <button
               aria-label={`Bildirimler${unreadCount ? `, ${unreadCount} okunmamış` : ''}`}
-              className="relative rounded-xl p-2.5 text-zinc-600 transition hover:bg-zinc-100 hover:text-[#18181B]"
+              className="relative rounded-xl p-2.5 text-[#3F3F46] transition hover:bg-zinc-100 hover:text-[#2D3139]"
               onClick={() => navigate('/bildirimler')}
               title={notificationError || 'Bildirimler'}
             >
               <Bell className="size-5" />
               {unreadCount > 0 && (
-                <span className="absolute right-1 top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[#FFC629] px-1 text-[10px] font-bold text-[#18181B]">
+                <span className="absolute right-1 top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[#FFC629] px-1 text-[10px] font-bold text-[#2D3139]">
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               )}

@@ -42,10 +42,10 @@ export default function Register() {
 
   return (
     <main className="auth-pattern flex min-h-screen items-center justify-center px-4 py-10">
-      <section className="w-full max-w-md rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_20px_60px_-24px_rgba(24,24,27,0.2)] sm:p-9">
+      <section className="w-full max-w-md rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_20px_60px_-24px_rgba(45,49,57,0.2)] sm:p-9">
         <div className="mb-8 text-center">
           <BrandMark />
-          <h1 className="mt-5 text-2xl font-bold tracking-tight text-[#18181B]">Hesap oluşturun</h1>
+          <h1 className="mt-5 text-2xl font-bold tracking-tight text-[#2D3139]">Hesap oluşturun</h1>
           <p className="mt-2 text-sm text-zinc-600">GoSKİ Portal’a katılmak için bilgilerinizi girin.</p>
         </div>
         {errorMessage && <AlertBox variant="error" className="mb-5">{errorMessage}</AlertBox>}
@@ -82,7 +82,7 @@ export default function Register() {
             </span>
           </label>
           <button
-            className="flex w-full items-center justify-center rounded-xl bg-[#FFC629] px-4 py-3 text-sm font-bold text-[#18181B] transition hover:bg-[#F2B705] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex w-full items-center justify-center rounded-xl bg-[#FFC629] px-4 py-3 text-sm font-bold text-[#2D3139] transition hover:bg-[#F2B705] disabled:cursor-not-allowed disabled:opacity-60"
             disabled={submitting}
             type="submit"
           >
@@ -91,7 +91,7 @@ export default function Register() {
         </form>
         <p className="mt-6 text-center text-sm text-zinc-600">
           Zaten hesabınız var mı?{' '}
-          <Link className="font-semibold text-[#18181B] underline decoration-[#FFC629] decoration-2 underline-offset-4 hover:text-zinc-600" to="/login">
+          <Link className="font-semibold text-[#2D3139] underline decoration-[#FFC629] decoration-2 underline-offset-4 hover:text-[#3F3F46]" to="/login">
             Giriş Yap
           </Link>
         </p>
