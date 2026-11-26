@@ -27,5 +27,7 @@ public interface OkumaRepository extends JpaRepository<Okuma, Long> {
             OffsetDateTime baslangicZamani
     );
 
+    List<Okuma> findBySayacIdOrderByOkumaZamaniAsc(Long sayacId);
+
     List<Okuma> findBySayacIdOrderByOkumaZamaniDesc(Long sayacId);
 }

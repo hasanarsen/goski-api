@@ -3,10 +3,13 @@ package com.goski.api.controller;
 import com.goski.api.dto.request.SayacCreateRequest;
 import com.goski.api.dto.request.SayacUpdateRequest;
 import com.goski.api.dto.response.SayacResponse;
+import com.goski.api.dto.response.TuketimNoktasiResponse;
 import com.goski.api.service.SayacService;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -56,6 +60,28 @@ public class SayacController {
                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_PERSONEL")
                         || authority.getAuthority().equals("ROLE_ADMIN"));
         return ResponseEntity.ok(sayacService.getById(id, authentication.getName(), isStaff));
+    }
+
+    @GetMapping("/{id}/tuketim")
+    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
+    public ResponseEntity<List<TuketimNoktasiResponse>> getTuketimGrafigi(
+            @PathVariable Long id,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate baslangic,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate bitis,
+            Authentication authentication
+    ) {
+        boolean isStaff = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_PERSONEL")
+                        || authority.getAuthority().equals("ROLE_ADMIN"));
+        return ResponseEntity.ok(sayacService.getTuketimGrafigi(
+                id,
+                baslangic,
+                bitis,
+                authentication.getName(),
+                isStaff
+        ));
     }
 
     @PostMapping
