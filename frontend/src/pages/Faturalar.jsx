@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { CreditCard, LoaderCircle, ReceiptText } from 'lucide-react'
-import axiosClient, { getErrorMessage } from '../api/axiosClient.js'
+import { CreditCard, Download, FileText, LoaderCircle, ReceiptText } from 'lucide-react'
+import axiosClient, {
+  downloadFaturaPdf,
+  downloadFaturalarExcel,
+  getErrorMessage,
+} from '../api/axiosClient.js'
 import AlertBox from '../components/ui/AlertBox.jsx'
 import { PageHeader } from '../components/ui/PageHeader.jsx'
 import StatusBadge from '../components/ui/StatusBadge.jsx'
@@ -35,6 +39,8 @@ export default function Faturalar() {
   const [filter, setFilter] = useState('TUMU')
   const [loading, setLoading] = useState(true)
   const [payingId, setPayingId] = useState(null)
+  const [downloadingPdfId, setDownloadingPdfId] = useState(null)
+  const [downloadingExcel, setDownloadingExcel] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
 
@@ -98,6 +104,30 @@ export default function Faturalar() {
     }
   }
 
+  async function handleDownloadPdf(faturaId) {
+    setDownloadingPdfId(faturaId)
+    setErrorMessage('')
+    try {
+      await downloadFaturaPdf(faturaId)
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error, 'Fatura PDF olarak indirilemedi.'))
+    } finally {
+      setDownloadingPdfId(null)
+    }
+  }
+
+  async function handleDownloadExcel() {
+    setDownloadingExcel(true)
+    setErrorMessage('')
+    try {
+      await downloadFaturalarExcel(filter)
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error, 'Faturalar Excel olarak indirilemedi.'))
+    } finally {
+      setDownloadingExcel(false)
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -119,18 +149,31 @@ export default function Faturalar() {
             <h2 className="text-lg font-bold text-[#2D3139]">Fatura geçmişi</h2>
             <p className="mt-1 text-sm text-zinc-600">{filteredFaturalar.length} fatura listeleniyor</p>
           </div>
-          <label className="text-xs font-semibold text-[#3F3F46]">
-            Durum
-            <select
-              className="ml-2 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-[#2D3139] outline-none focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
-              onChange={(event) => setFilter(event.target.value)}
-              value={filter}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <label className="text-xs font-semibold text-[#3F3F46]">
+              Durum
+              <select
+                className="ml-2 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-[#2D3139] outline-none focus:border-[#F5C23B] focus:ring-4 focus:ring-[#FFD45C]/20"
+                onChange={(event) => setFilter(event.target.value)}
+                value={filter}
+              >
+                {filters.map((value) => (
+                  <option key={value} value={value}>{value === 'TUMU' ? 'Tümü' : value}</option>
+                ))}
+              </select>
+            </label>
+            <button
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#2D3139] px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3F3F46] disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={downloadingExcel}
+              onClick={handleDownloadExcel}
+              type="button"
             >
-              {filters.map((value) => (
-                <option key={value} value={value}>{value === 'TUMU' ? 'Tümü' : value}</option>
-              ))}
-            </select>
-          </label>
+              {downloadingExcel
+                ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                : <Download aria-hidden="true" className="size-4" />}
+              Excel İndir
+            </button>
+          </div>
         </div>
 
         {loading ? (
@@ -178,17 +221,30 @@ export default function Faturalar() {
                         : '—'}
                     </td>
                     <td className="px-5 py-4">
-                      {fatura.durum !== 'ODENDI' ? (
+                      <div className="flex items-center gap-2">
                         <button
-                          className="inline-flex items-center gap-2 rounded-lg bg-[#2D3139] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#3F3F46] disabled:cursor-not-allowed disabled:opacity-60"
-                          disabled={payingId === fatura.id}
-                          onClick={() => handlePay(fatura)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-2 text-xs font-semibold text-[#2D3139] transition hover:bg-[#FAF9F5] disabled:cursor-not-allowed disabled:opacity-60"
+                          disabled={downloadingPdfId === fatura.id}
+                          onClick={() => handleDownloadPdf(fatura.id)}
                           type="button"
                         >
-                          {payingId === fatura.id && <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />}
-                          Öde
+                          {downloadingPdfId === fatura.id
+                            ? <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />
+                            : <FileText aria-hidden="true" className="size-3.5" />}
+                          PDF
                         </button>
-                      ) : <span className="text-xs text-zinc-400">Tamamlandı</span>}
+                        {fatura.durum !== 'ODENDI' ? (
+                          <button
+                            className="inline-flex items-center gap-2 rounded-lg bg-[#2D3139] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#3F3F46] disabled:cursor-not-allowed disabled:opacity-60"
+                            disabled={payingId === fatura.id}
+                            onClick={() => handlePay(fatura)}
+                            type="button"
+                          >
+                            {payingId === fatura.id && <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />}
+                            Öde
+                          </button>
+                        ) : <span className="text-xs text-zinc-400">Tamamlandı</span>}
+                      </div>
                     </td>
                   </tr>
                 ))}

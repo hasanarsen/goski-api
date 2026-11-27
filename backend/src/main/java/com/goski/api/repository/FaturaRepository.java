@@ -14,4 +14,11 @@ public interface FaturaRepository extends JpaRepository<Fatura, Long> {
     List<Fatura> findByDurumAndSonOdemeTarihiBefore(FaturaDurum durum, LocalDate tarih);
 
     List<Fatura> findByAboneKullaniciIdOrderByDonemBitisDesc(Long kullaniciId);
+
+    List<Fatura> findByDurumOrderByDonemBitisDesc(FaturaDurum durum);
+
+    List<Fatura> findByAboneKullaniciIdAndDurumOrderByDonemBitisDesc(
+            Long kullaniciId,
+            FaturaDurum durum
+    );
 }

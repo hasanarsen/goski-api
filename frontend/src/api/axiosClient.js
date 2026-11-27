@@ -60,4 +60,44 @@ export function getErrorMessage(error, fallback = 'Bir hata oluştu. Lütfen tek
   return fallback
 }
 
+async function downloadFile(url, filename, params) {
+  try {
+    const { data, headers } = await axiosClient.get(url, {
+      params,
+      responseType: 'blob',
+    })
+    const blob = new Blob([data], { type: headers['content-type'] || 'application/octet-stream' })
+    const objectUrl = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = objectUrl
+    link.download = filename
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0)
+  } catch (error) {
+    if (error.response?.data instanceof Blob) {
+      const errorText = await error.response.data.text()
+      try {
+        error.response.data = JSON.parse(errorText)
+      } catch {
+        error.response.data = { message: errorText }
+      }
+    }
+    throw error
+  }
+}
+
+export function downloadFaturaPdf(faturaId) {
+  return downloadFile(`/faturalar/${faturaId}/pdf`, `goski-fatura-${faturaId}.pdf`)
+}
+
+export function downloadFaturalarExcel(durum) {
+  return downloadFile(
+    '/faturalar/excel',
+    'goski-faturalar.xlsx',
+    durum && durum !== 'TUMU' ? { durum } : undefined,
+  )
+}
+
 export default axiosClient
