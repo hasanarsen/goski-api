@@ -45,6 +45,9 @@ class BildirimServiceTest {
     @Mock
     private FirebasePushService firebasePushService;
 
+    @Mock
+    private EmailBildirimService emailBildirimService;
+
     @InjectMocks
     private BildirimService bildirimService;
 
@@ -68,6 +71,9 @@ class BildirimServiceTest {
         assertEquals(BildirimTuru.GENEL, responses.get(0).tur());
         assertFalse(responses.get(0).okundu());
         assertNotNull(responses.get(0).olusturmaZamani());
+        verify(emailBildirimService).epostaGonder(
+                "abone@example.com", "Başlık", "Mesaj", BildirimTuru.GENEL
+        );
         verify(firebasePushService).kullaniciyaPushGonder(1L, "Başlık", "Mesaj");
     }
 
@@ -94,6 +100,12 @@ class BildirimServiceTest {
 
         assertEquals(2, responses.size());
         assertEquals(List.of(1L, 2L), responses.stream().map(BildirimResponse::kullaniciId).toList());
+        verify(emailBildirimService).cokluEpostaGonder(
+                List.of("bir@example.com", "iki@example.com"),
+                "Duyuru",
+                "Genel mesaj",
+                BildirimTuru.DUYURU
+        );
         ArgumentCaptor<Iterable<Bildirim>> captor = ArgumentCaptor.forClass(Iterable.class);
         verify(bildirimRepository).saveAll(captor.capture());
         assertEquals(2L, captor.getValue().spliterator().getExactSizeIfKnown());

@@ -15,6 +15,7 @@ import com.goski.api.entity.Kullanici;
 import com.goski.api.entity.Okuma;
 import com.goski.api.entity.Sayac;
 import com.goski.api.entity.enums.AboneTipi;
+import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.OkumaKaynak;
 import com.goski.api.entity.enums.Rol;
 import com.goski.api.entity.enums.SayacDurum;
@@ -50,6 +51,9 @@ class OkumaServiceTest {
 
     @Mock
     private RedisMetrikService redisMetrikService;
+
+    @Mock
+    private BildirimService bildirimService;
 
     @InjectMocks
     private OkumaService okumaService;
@@ -175,6 +179,13 @@ class OkumaServiceTest {
 
         assertEquals(true, sayac.getKacakSuphesi());
         verify(sayacRepository).save(sayac);
+        verify(bildirimService).kullaniciyaBildirimOlustur(
+                sayac.getAbone().getKullanici(),
+                "Acil: Sayaçta kaçak şüphesi",
+                "Sayacınızda olağan dışı su tüketimi nedeniyle kaçak şüphesi tespit edildi. "
+                        + "Lütfen tesisatınızı kontrol ediniz.",
+                BildirimTuru.GENEL
+        );
     }
 
     @Test

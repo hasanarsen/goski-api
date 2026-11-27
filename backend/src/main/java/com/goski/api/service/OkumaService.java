@@ -4,6 +4,7 @@ import com.goski.api.dto.request.OkumaCreateRequest;
 import com.goski.api.dto.response.OkumaResponse;
 import com.goski.api.entity.Okuma;
 import com.goski.api.entity.Sayac;
+import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.OkumaKaynak;
 import com.goski.api.exception.BusinessException;
 import com.goski.api.exception.ResourceNotFoundException;
@@ -37,6 +38,7 @@ public class OkumaService {
     private final SayacRepository sayacRepository;
     private final KullaniciRepository kullaniciRepository;
     private final RedisMetrikService redisMetrikService;
+    private final BildirimService bildirimService;
 
     public List<OkumaResponse> getAll() {
         return okumaRepository.findAll().stream()
@@ -94,6 +96,13 @@ public class OkumaService {
                 if (guncelTuketim.compareTo(aylikOrtalama.multiply(BigDecimal.valueOf(3))) > 0) {
                     sayac.setKacakSuphesi(true);
                     sayacRepository.save(sayac);
+                    bildirimService.kullaniciyaBildirimOlustur(
+                            sayac.getAbone().getKullanici(),
+                            "Acil: Sayaçta kaçak şüphesi",
+                            "Sayacınızda olağan dışı su tüketimi nedeniyle kaçak şüphesi tespit edildi. "
+                                    + "Lütfen tesisatınızı kontrol ediniz.",
+                            BildirimTuru.GENEL
+                    );
                     log.warn(
                             "Sayaçta kaçak şüphesi tespit edildi. sayaçId={}, güncelTüketim={}, üçAylıkOrtalama={}",
                             sayac.getId(),

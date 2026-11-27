@@ -22,6 +22,8 @@ frontend/dist-ssr/
 .env
 .env.local
 .env.*.local
+application-local.yml
+backend/src/main/resources/application-local.yml
 frontend/.env.local
 firebase-service-account.json
 backend/src/main/resources/firebase-service-account.json

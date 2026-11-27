@@ -28,6 +28,7 @@ public class BildirimService {
     private final FcmTokenRepository fcmTokenRepository;
     private final KullaniciRepository kullaniciRepository;
     private final FirebasePushService firebasePushService;
+    private final EmailBildirimService emailBildirimService;
 
     @Transactional
     public List<BildirimResponse> bildirimGonder(BildirimCreateRequest request) {
@@ -36,6 +37,9 @@ public class BildirimService {
                     .orElseThrow(() -> new ResourceNotFoundException("Kullanıcı bulunamadı."));
             Bildirim bildirim = bildirimRepository.save(
                     createBildirim(kullanici, request.baslik(), request.mesaj(), request.tur())
+            );
+            emailBildirimService.epostaGonder(
+                    kullanici.getEmail(), request.baslik(), request.mesaj(), request.tur()
             );
             firebasePushService.kullaniciyaPushGonder(kullanici.getId(), request.baslik(), request.mesaj());
             return List.of(toResponse(bildirim));
@@ -53,6 +57,12 @@ public class BildirimService {
         List<BildirimResponse> responses = bildirimRepository.saveAll(bildirimler).stream()
                 .map(this::toResponse)
                 .toList();
+        emailBildirimService.cokluEpostaGonder(
+                kullanicilar.stream().map(Kullanici::getEmail).toList(),
+                request.baslik(),
+                request.mesaj(),
+                request.tur()
+        );
         firebasePushService.cokluPushGonder(
                 kullanicilar.stream().map(Kullanici::getId).toList(),
                 request.baslik(),
@@ -70,6 +80,7 @@ public class BildirimService {
             BildirimTuru tur
     ) {
         Bildirim bildirim = bildirimRepository.save(createBildirim(kullanici, baslik, mesaj, tur));
+        emailBildirimService.epostaGonder(kullanici.getEmail(), baslik, mesaj, tur);
         firebasePushService.kullaniciyaPushGonder(kullanici.getId(), baslik, mesaj);
         log.info("Bildirim oluşturuldu. bildirimId={}, kullaniciId={}, tur={}",
                 bildirim.getId(), kullanici.getId(), tur);

@@ -223,6 +223,10 @@ class FaturaServiceTest {
     void gecikmisFaturalariGuncelleGecikenleriGecikmisYaparVeAdediDondurur() {
         Fatura fatura = Fatura.builder()
                 .id(12L)
+                .abone(Abone.builder()
+                        .id(8L)
+                        .kullanici(kullanici(1L, "owner@example.com", Rol.ABONE))
+                        .build())
                 .durum(FaturaDurum.BEKLIYOR)
                 .sonOdemeTarihi(LocalDate.now().minusDays(1))
                 .build();
@@ -236,6 +240,14 @@ class FaturaServiceTest {
         assertEquals(1, guncellenenAdet);
         assertEquals(FaturaDurum.GECIKMIS, fatura.getDurum());
         verify(faturaRepository).saveAll(List.of(fatura));
+        verify(bildirimService).kullaniciyaBildirimOlustur(
+                fatura.getAbone().getKullanici(),
+                "Faturanızın son ödeme tarihi geçti",
+                fatura.getDonemBaslangic() + " - " + fatura.getDonemBitis()
+                        + " dönemi için " + fatura.getTutar()
+                        + " TL tutarındaki faturanız gecikmeye düşmüştür.",
+                BildirimTuru.FATURA
+        );
     }
 
     @Test
@@ -292,6 +304,15 @@ class FaturaServiceTest {
         assertEquals(OdemeYontem.SIMULASYON, odemeCaptor.getValue().getYontem());
         assertTrue(odemeCaptor.getValue().getReferansNo().startsWith("SIM-"));
         verify(faturaRepository).save(fatura);
+        verify(bildirimService).kullaniciyaBildirimOlustur(
+                fatura.getAbone().getKullanici(),
+                "Fatura ödemeniz onaylandı",
+                fatura.getDonemBaslangic() + " - " + fatura.getDonemBitis()
+                        + " dönemi için " + fatura.getTutar()
+                        + " TL tutarındaki ödemeniz alındı. Referans numarası: "
+                        + response.referansNo() + ".",
+                BildirimTuru.FATURA
+        );
     }
 
     @Test

@@ -162,7 +162,17 @@ public class FaturaService {
                 FaturaDurum.BEKLIYOR,
                 LocalDate.now()
         );
-        gecikenFaturalar.forEach(fatura -> fatura.setDurum(FaturaDurum.GECIKMIS));
+        gecikenFaturalar.forEach(fatura -> {
+            fatura.setDurum(FaturaDurum.GECIKMIS);
+            bildirimService.kullaniciyaBildirimOlustur(
+                    fatura.getAbone().getKullanici(),
+                    "Faturanızın son ödeme tarihi geçti",
+                    fatura.getDonemBaslangic() + " - " + fatura.getDonemBitis()
+                            + " dönemi için " + fatura.getTutar()
+                            + " TL tutarındaki faturanız gecikmeye düşmüştür.",
+                    BildirimTuru.FATURA
+            );
+        });
         faturaRepository.saveAll(gecikenFaturalar);
         return gecikenFaturalar.size();
     }
@@ -186,7 +196,17 @@ public class FaturaService {
                 .yontem(OdemeYontem.SIMULASYON)
                 .referansNo(referansNo)
                 .build();
-        return toOdemeResponse(odemeRepository.save(odeme));
+        Odeme kaydedilenOdeme = odemeRepository.save(odeme);
+        bildirimService.kullaniciyaBildirimOlustur(
+                fatura.getAbone().getKullanici(),
+                "Fatura ödemeniz onaylandı",
+                fatura.getDonemBaslangic() + " - " + fatura.getDonemBitis()
+                        + " dönemi için " + fatura.getTutar()
+                        + " TL tutarındaki ödemeniz alındı. Referans numarası: "
+                        + kaydedilenOdeme.getReferansNo() + ".",
+                BildirimTuru.FATURA
+        );
+        return toOdemeResponse(kaydedilenOdeme);
     }
 
     @Transactional(readOnly = true)

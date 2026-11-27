@@ -84,7 +84,14 @@ public class ArizaService {
 
         ariza.setAtananPersonel(personel);
         ariza.setDurum(ArizaDurum.ATANDI);
-        return toResponse(arizaRepository.save(ariza));
+        Ariza atananAriza = arizaRepository.save(ariza);
+        bildirimService.kullaniciyaBildirimOlustur(
+                ariza.getAbone().getKullanici(),
+                "Arıza talebiniz için ekip yönlendirildi",
+                "\"" + ariza.getBaslik() + "\" başlıklı arıza talebinize ekip yönlendirilmiştir.",
+                BildirimTuru.ARIZA
+        );
+        return toResponse(atananAriza);
     }
 
     @Transactional
