@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AlertTriangle, ClipboardList, Droplets, Gauge, House, LoaderCircle } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import {
@@ -65,6 +65,7 @@ export default function Panel() {
   const [chartResult, setChartResult] = useState(null)
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
+  const chartSectionRef = useRef(null)
 
   useEffect(() => {
     let active = true
@@ -119,7 +120,7 @@ export default function Panel() {
 
   const aktifAboneler = aboneler.filter((item) => item.durum === 'AKTIF')
   const aktifSayacSayisi = sayaclar.filter((sayac) => sayac.durum === 'AKTIF').length
-  const kacakSuphesi = sayaclar.some((sayac) => sayac.kacakSuphesi)
+  const supheliSayaclar = sayaclar.filter((sayac) => sayac.kacakSuphesi === true)
   const abone = aktifAboneler[0] || aboneler[0]
   const selectedSayac = sayaclar.find((sayac) => String(sayac.id) === selectedSayacId)
   const chartKey = JSON.stringify([selectedSayacId, baslangic, bitis])
@@ -215,17 +216,45 @@ export default function Panel() {
             />
           </div>
 
-          {kacakSuphesi && (
+          {supheliSayaclar.length > 0 && (
             <AlertBox variant="error">
-              <span className="inline-flex items-center gap-2">
-                <AlertTriangle aria-hidden="true" className="size-4" />
-                Sayaçlarınızdan en az birinde kaçak şüphesi tespit edildi. Lütfen detayları kontrol edin.
-              </span>
+              <div className="space-y-3">
+                <p className="inline-flex items-center gap-2 font-semibold">
+                  <AlertTriangle aria-hidden="true" className="size-4" />
+                  Kaçak şüphesi tespit edilen sayaçlar:
+                </p>
+                <ul className="space-y-2">
+                  {supheliSayaclar.map((sayac) => (
+                    <li
+                      key={sayac.id}
+                      className="flex flex-col gap-2 rounded-lg border border-red-200/80 bg-white/70 p-3 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <span className="font-medium">
+                        {sayac.seriNo} · Abone: {sayac.aboneNo}
+                        {sayac.konum ? ` · Konum: ${sayac.konum}` : ''}
+                      </span>
+                      <button
+                        className="w-fit rounded-lg bg-[#2D3139] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#3F3F46]"
+                        onClick={() => {
+                          setSelectedSayacId(String(sayac.id))
+                          chartSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                        }}
+                        type="button"
+                      >
+                        Grafikte Göster
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </AlertBox>
           )}
 
           {aktifAboneler.length > 0 && sayaclar.length > 0 ? (
-            <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm sm:p-6">
+            <section
+              ref={chartSectionRef}
+              className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-sm sm:p-6"
+            >
               <div className="flex flex-col gap-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
@@ -273,6 +302,7 @@ export default function Panel() {
                         {sayaclar.map((sayac) => (
                           <option key={sayac.id} value={sayac.id}>
                             {sayac.seriNo} · {sayac.durum}
+                            {sayac.kacakSuphesi === true ? ' · Kaçak Şüphesi' : ''}
                           </option>
                         ))}
                       </select>

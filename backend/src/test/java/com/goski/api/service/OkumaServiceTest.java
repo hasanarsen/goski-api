@@ -190,6 +190,48 @@ class OkumaServiceTest {
     void yeniOkumaEkleMarksSayacWhenConsumptionExceedsThreeTimesAverage() {
         Sayac sayac = sayac(19L, "owner@example.com");
         OffsetDateTime okumaZamani = OffsetDateTime.parse("2025-11-20T14:56:00+03:00");
+        hazirlaKacakSuphesiTespitini(sayac, okumaZamani);
+
+        okumaService.yeniOkumaEkle(
+                request(new BigDecimal("170"), okumaZamani),
+                "staff@example.com"
+        );
+
+        assertTrue(sayac.getKacakSuphesi());
+        verify(sayacRepository).save(sayac);
+        verify(bildirimService).kullaniciyaBildirimOlustur(
+                sayac.getAbone().getKullanici(),
+                "Acil: Sayaçta kaçak şüphesi",
+                "SN-123 seri numaralı sayacınızda (Abone: AB-123 · Konum: Bodrum kat) "
+                        + "olağan dışı su tüketimi nedeniyle kaçak şüphesi tespit edildi. "
+                        + "Lütfen tesisatınızı kontrol ediniz.",
+                BildirimTuru.GENEL
+        );
+    }
+
+    @Test
+    void yeniOkumaEkleBildirimindeKonumBosOldugundaKonumBilgisiniEklemez() {
+        Sayac sayac = sayac(19L, "owner@example.com");
+        sayac.setKonum(" ");
+        OffsetDateTime okumaZamani = OffsetDateTime.parse("2025-11-20T14:56:00+03:00");
+        hazirlaKacakSuphesiTespitini(sayac, okumaZamani);
+
+        okumaService.yeniOkumaEkle(
+                request(new BigDecimal("170"), okumaZamani),
+                "staff@example.com"
+        );
+
+        verify(bildirimService).kullaniciyaBildirimOlustur(
+                sayac.getAbone().getKullanici(),
+                "Acil: Sayaçta kaçak şüphesi",
+                "SN-123 seri numaralı sayacınızda (Abone: AB-123) "
+                        + "olağan dışı su tüketimi nedeniyle kaçak şüphesi tespit edildi. "
+                        + "Lütfen tesisatınızı kontrol ediniz.",
+                BildirimTuru.GENEL
+        );
+    }
+
+    private void hazirlaKacakSuphesiTespitini(Sayac sayac, OffsetDateTime okumaZamani) {
         when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
         when(kullaniciRepository.findByEmail("staff@example.com"))
                 .thenReturn(Optional.of(kullanici("staff@example.com")));
@@ -205,21 +247,6 @@ class OkumaServiceTest {
                 okuma(19L, new BigDecimal("100"), okumaZamani.minusDays(30))
         ));
         when(okumaRepository.save(any(Okuma.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        okumaService.yeniOkumaEkle(
-                request(new BigDecimal("170"), okumaZamani),
-                "staff@example.com"
-        );
-
-        assertEquals(true, sayac.getKacakSuphesi());
-        verify(sayacRepository).save(sayac);
-        verify(bildirimService).kullaniciyaBildirimOlustur(
-                sayac.getAbone().getKullanici(),
-                "Acil: Sayaçta kaçak şüphesi",
-                "Sayacınızda olağan dışı su tüketimi nedeniyle kaçak şüphesi tespit edildi. "
-                        + "Lütfen tesisatınızı kontrol ediniz.",
-                BildirimTuru.GENEL
-        );
     }
 
     @Test
