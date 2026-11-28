@@ -2,6 +2,7 @@ package com.goski.api.controller;
 
 import com.goski.api.dto.request.TarifeCreateRequest;
 import com.goski.api.dto.request.TarifeKademeRequest;
+import com.goski.api.dto.request.TarifeKademeleriUpdateRequest;
 import com.goski.api.dto.response.TarifeKademeResponse;
 import com.goski.api.dto.response.TarifeResponse;
 import com.goski.api.service.TarifeService;
@@ -51,6 +52,15 @@ public class TarifeController {
             @Valid @RequestBody TarifeCreateRequest request
     ) {
         return ResponseEntity.ok(tarifeService.update(id, request));
+    }
+
+    @PutMapping("/{id}/kademeler")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<TarifeResponse> replaceKademeler(
+            @PathVariable Long id,
+            @Valid @RequestBody TarifeKademeleriUpdateRequest request
+    ) {
+        return ResponseEntity.ok(tarifeService.replaceKademeler(id, request));
     }
 
     @PostMapping("/{id}/kademeler")

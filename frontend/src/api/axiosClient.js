@@ -124,6 +124,11 @@ export async function updateKullaniciRol(id, rol) {
   return data
 }
 
+export async function updateTarifeKademeleri(tarifeId, kademeler) {
+  const { data } = await axiosClient.put(`/tarifeler/${tarifeId}/kademeler`, { kademeler })
+  return data
+}
+
 export async function basvuruYap(data) {
   const response = await axiosClient.post('/aboneler/basvuru', data)
   return response.data

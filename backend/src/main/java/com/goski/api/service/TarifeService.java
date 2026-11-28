@@ -2,6 +2,7 @@ package com.goski.api.service;
 
 import com.goski.api.dto.request.TarifeCreateRequest;
 import com.goski.api.dto.request.TarifeKademeRequest;
+import com.goski.api.dto.request.TarifeKademeleriUpdateRequest;
 import com.goski.api.dto.response.TarifeKademeResponse;
 import com.goski.api.dto.response.TarifeResponse;
 import com.goski.api.entity.Tarife;
@@ -10,6 +11,7 @@ import com.goski.api.exception.BusinessException;
 import com.goski.api.exception.ResourceNotFoundException;
 import com.goski.api.repository.TarifeKademeRepository;
 import com.goski.api.repository.TarifeRepository;
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
@@ -65,6 +67,30 @@ public class TarifeService {
 
     @Transactional
     @CacheEvict(value = "tarifeler", allEntries = true)
+    public TarifeResponse replaceKademeler(Long tarifeId, TarifeKademeleriUpdateRequest request) {
+        Tarife tarife = findTarife(tarifeId);
+        if (request == null) {
+            throw new BusinessException("Kademe bilgileri zorunludur.");
+        }
+        List<TarifeKademeRequest> kademeler = request.kademeler();
+        validateKademeChain(kademeler);
+
+        tarifeKademeRepository.deleteByTarifeId(tarifeId);
+        tarifeKademeRepository.flush();
+        List<TarifeKademe> yeniKademeler = kademeler.stream()
+                .map(kademe -> TarifeKademe.builder()
+                        .tarife(tarife)
+                        .altLimitM3(kademe.altLimitM3())
+                        .ustLimitM3(kademe.ustLimitM3())
+                        .birimFiyat(kademe.birimFiyat())
+                        .build())
+                .toList();
+        tarifeKademeRepository.saveAll(yeniKademeler);
+        return toResponse(tarife);
+    }
+
+    @Transactional
+    @CacheEvict(value = "tarifeler", allEntries = true)
     public TarifeKademeResponse addKademe(Long tarifeId, TarifeKademeRequest request) {
         if (request.ustLimitM3() != null
                 && request.ustLimitM3().compareTo(request.altLimitM3()) <= 0) {
@@ -97,6 +123,46 @@ public class TarifeService {
         if (request.gecerlilikBitis() != null
                 && request.gecerlilikBitis().isBefore(request.gecerlilikBaslangic())) {
             throw new BusinessException("Tarife geçerlilik bitiş tarihi başlangıç tarihinden önce olamaz.");
+        }
+    }
+
+    private void validateKademeChain(List<TarifeKademeRequest> kademeler) {
+        if (kademeler == null || kademeler.isEmpty()) {
+            throw new BusinessException("En az bir kademe tanımlanmalıdır.");
+        }
+        if (kademeler.get(0) == null || kademeler.get(0).altLimitM3() == null) {
+            throw new BusinessException("İlk kademenin alt limiti zorunludur.");
+        }
+        if (kademeler.get(0).altLimitM3().compareTo(BigDecimal.ZERO) != 0) {
+            throw new BusinessException("İlk kademenin alt limiti 0 olmalıdır.");
+        }
+
+        for (int i = 0; i < kademeler.size(); i++) {
+            TarifeKademeRequest kademe = kademeler.get(i);
+            if (kademe == null || kademe.altLimitM3() == null) {
+                throw new BusinessException("Her kademenin alt limiti zorunludur.");
+            }
+            if (kademe.birimFiyat() == null) {
+                throw new BusinessException("Her kademenin birim fiyatı zorunludur.");
+            }
+            boolean sonKademe = i == kademeler.size() - 1;
+            if (sonKademe) {
+                if (kademe.ustLimitM3() != null) {
+                    throw new BusinessException("Son kademenin üst limiti sınırsız olmalıdır.");
+                }
+            } else if (kademe.ustLimitM3() == null) {
+                throw new BusinessException("Son kademe dışındaki kademelerin üst limiti boş olamaz.");
+            } else if (kademe.ustLimitM3().compareTo(kademe.altLimitM3()) <= 0) {
+                throw new BusinessException("Kademe üst limiti alt limitinden büyük olmalıdır.");
+            }
+
+            if (i > 0) {
+                BigDecimal oncekiUstLimit = kademeler.get(i - 1).ustLimitM3();
+                if (oncekiUstLimit == null
+                        || kademe.altLimitM3().compareTo(oncekiUstLimit) != 0) {
+                    throw new BusinessException("Kademeler arasında boşluk veya çakışma olmamalıdır.");
+                }
+            }
         }
     }
 
