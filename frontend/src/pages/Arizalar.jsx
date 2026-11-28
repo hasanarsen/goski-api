@@ -33,7 +33,7 @@ export default function Arizalar() {
     Promise.all([axiosClient.get('/aboneler/me'), axiosClient.get('/arizalar')])
       .then(([aboneResponse, arizaResponse]) => {
         if (!active) return
-        const nextAboneler = aboneResponse.data || []
+        const nextAboneler = (aboneResponse.data || []).filter((abone) => abone.durum === 'AKTIF')
         setAboneler(nextAboneler)
         setArizalar(arizaResponse.data || [])
         if (nextAboneler.length) setAboneId(String(nextAboneler[0].id))
@@ -161,7 +161,7 @@ export default function Arizalar() {
           </form>
         ) : (
           <p className="rounded-xl bg-[#FAF9F5] p-4 text-sm text-zinc-600">
-            Arıza bildirimi oluşturmak için önce adınıza bir abonelik tanımlanmalıdır.
+            Arıza bildirimi oluşturmak için adınıza aktif bir abonelik tanımlanmalıdır.
           </p>
         )}
       </section>

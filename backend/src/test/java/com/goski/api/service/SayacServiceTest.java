@@ -15,6 +15,7 @@ import com.goski.api.entity.Kullanici;
 import com.goski.api.entity.Okuma;
 import com.goski.api.entity.Sayac;
 import com.goski.api.entity.enums.AboneTipi;
+import com.goski.api.entity.enums.AboneDurum;
 import com.goski.api.entity.enums.OkumaKaynak;
 import com.goski.api.entity.enums.Rol;
 import com.goski.api.entity.enums.SayacDurum;
@@ -80,6 +81,18 @@ class SayacServiceTest {
         when(sayacRepository.existsBySeriNo("SN-123")).thenReturn(true);
 
         assertThrows(ConflictException.class, () -> sayacService.create(createRequest()));
+
+        verify(sayacRepository, never()).save(any(Sayac.class));
+    }
+
+    @Test
+    void createRejectsPendingAbone() {
+        Abone abone = abone(7L, kullanici("abone@example.com"));
+        abone.setDurum(AboneDurum.BEKLIYOR);
+        when(sayacRepository.existsBySeriNo("SN-123")).thenReturn(false);
+        when(aboneRepository.findById(7L)).thenReturn(Optional.of(abone));
+
+        assertThrows(BusinessException.class, () -> sayacService.create(createRequest()));
 
         verify(sayacRepository, never()).save(any(Sayac.class));
     }

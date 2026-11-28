@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import axiosClient, { getErrorMessage } from '../api/axiosClient.js'
+import axiosClient, { aboneOnayla, aboneReddet, getErrorMessage } from '../api/axiosClient.js'
 import AlertBox from '../components/ui/AlertBox.jsx'
 import { PageHeader } from '../components/ui/PageHeader.jsx'
 import StatusBadge from '../components/ui/StatusBadge.jsx'
@@ -22,6 +22,7 @@ export default function AdminAboneler() {
   const [aboneler, setAboneler] = useState([])
   const [kullanicilar, setKullanicilar] = useState([])
   const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('TUMU')
   const [kullaniciSearch, setKullaniciSearch] = useState('')
   const [aboneForm, setAboneForm] = useState(null)
   const [errorMessage, setErrorMessage] = useState('')
@@ -63,11 +64,14 @@ export default function AdminAboneler() {
   const filteredAboneler = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('tr-TR')
     return aboneler.filter((abone) => (
+      (statusFilter === 'TUMU' || abone.durum === statusFilter)
+      &&
       `${abone.aboneNo} ${abone.adSoyad} ${abone.tcNo} ${abone.kullaniciEmail} ${abone.telefon}`
         .toLocaleLowerCase('tr-TR')
         .includes(query)
     ))
-  }, [aboneler, search])
+  }, [aboneler, search, statusFilter])
+  const bekleyenSayisi = aboneler.filter((abone) => abone.durum === 'BEKLIYOR').length
   const filteredKullanicilar = useMemo(() => {
     const query = kullaniciSearch.trim().toLocaleLowerCase('tr-TR')
     return kullanicilar.filter((kullanici) => kullanici.email.toLocaleLowerCase('tr-TR').includes(query))
@@ -106,6 +110,34 @@ export default function AdminAboneler() {
     } catch (error) { setErrorMessage(getErrorMessage(error, 'Kayıt silinemedi.')) }
   }
 
+  async function approveApplication(id) {
+    setErrorMessage(''); setSuccessMessage('')
+    try {
+      await aboneOnayla(id)
+      setSuccessMessage('Abonelik başvurusu onaylandı.')
+      await loadData()
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error, 'Başvuru onaylanamadı.'))
+    }
+  }
+
+  async function rejectApplication(id) {
+    const redNedeni = window.prompt('Başvurunun red nedenini girin (en fazla 500 karakter):')
+    if (redNedeni === null) return
+    if (!redNedeni.trim()) {
+      setErrorMessage('Red nedeni boş olamaz.')
+      return
+    }
+    setErrorMessage(''); setSuccessMessage('')
+    try {
+      await aboneReddet(id, redNedeni.trim())
+      setSuccessMessage('Abonelik başvurusu reddedildi.')
+      await loadData()
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error, 'Başvuru reddedilemedi.'))
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader title="Abone Yönetimi" description="Abone kayıtlarını görüntüleyin, oluşturun ve güncelleyin." />
@@ -115,6 +147,25 @@ export default function AdminAboneler() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <label className="relative flex-1 sm:max-w-md"><span className="sr-only">Abone No, Ad Soyad, T.C. No veya e-posta ile ara</span><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" /><input aria-label="Abone No, Ad Soyad, T.C. No veya e-posta ile ara" className={`${inputClass} mt-0 pl-10`} onChange={(event) => setSearch(event.target.value)} placeholder="Abone No, Ad Soyad, T.C. No veya e-posta ile ara" value={search} /></label>
           <button className={primaryButtonClass} onClick={() => { setKullaniciSearch(''); setAboneForm({ ...emptyAbone }) }} type="button"><Plus className="size-4" /> Yeni Abone Ekle</button>
+        </div>
+        <div aria-label="Abone durum filtreleri" className="mt-4 flex flex-wrap gap-2" role="group">
+          {[
+            { value: 'TUMU', label: 'Tümü' },
+            { value: 'BEKLIYOR', label: 'Bekleyen Başvurular', count: bekleyenSayisi },
+            { value: 'AKTIF', label: 'Aktif Aboneler' },
+            { value: 'REDDEDILDI', label: 'Reddedilenler' },
+          ].map((filter) => (
+            <button
+              aria-pressed={statusFilter === filter.value}
+              className={`rounded-xl px-3 py-2 text-sm font-semibold ${statusFilter === filter.value ? 'bg-[#2D3139] text-white' : 'border text-[#3F3F46] hover:bg-[#FAF9F5]'}`}
+              key={filter.value}
+              onClick={() => setStatusFilter(filter.value)}
+              type="button"
+            >
+              {filter.label}
+              {filter.count !== undefined && <span className={`ml-2 inline-flex min-w-5 justify-center rounded-full px-1.5 py-0.5 text-xs ${statusFilter === filter.value ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-900'}`}>{filter.count}</span>}
+            </button>
+          ))}
         </div>
       </section>
 
@@ -141,7 +192,48 @@ export default function AdminAboneler() {
       )}
 
       {loading ? <div className={`${panelClass} text-sm text-zinc-600`}>Kayıtlar yükleniyor…</div> : (
-        <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm"><table className="w-full min-w-[850px] text-left text-sm"><thead className="bg-[#FAF9F5] text-xs uppercase text-[#3F3F46]"><tr>{['Abone No', 'Ad Soyad', 'T.C. Kimlik No', 'Kullanıcı', 'Tip', 'Telefon', 'İşlemler'].map((h) => <th className="px-4 py-3" key={h}>{h}</th>)}</tr></thead><tbody className="divide-y">{filteredAboneler.map((abone) => <tr key={abone.id}><td className="px-4 py-3 font-semibold">{abone.aboneNo}</td><td className="px-4 py-3">{abone.adSoyad}</td><td className="px-4 py-3">{abone.tcNo}</td><td className="px-4 py-3">{abone.kullaniciEmail} <span className="text-zinc-400">({abone.kullaniciId})</span></td><td className="px-4 py-3"><StatusBadge status={abone.aboneTipi} /></td><td className="px-4 py-3">{abone.telefon}</td><td className="px-4 py-3"><div className="flex flex-wrap gap-2"><button aria-label="Abone için sayaç ekle" className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-semibold hover:bg-zinc-50" onClick={() => navigate(`/admin/sayaclar?aboneId=${encodeURIComponent(abone.id)}`)} type="button"><Plus className="size-3.5" /> Sayaç Ekle</button><button aria-label="Aboneyi düzenle" className="rounded-lg border p-2 hover:bg-zinc-50" onClick={() => setAboneForm({ ...abone, kullaniciId: String(abone.kullaniciId) })} type="button"><Pencil className="size-4" /></button>{isAdmin && <button aria-label="Aboneyi sil" className={dangerButtonClass} onClick={() => removeRecord('aboneler', abone.id)} type="button"><Trash2 className="size-4" /></button>}</div></td></tr>)}{!filteredAboneler.length && <tr><td className="p-8 text-center text-zinc-500" colSpan="7">Abone kaydı bulunamadı.</td></tr>}</tbody></table></div>
+        <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white shadow-sm">
+          <table className="w-full min-w-[1050px] text-left text-sm">
+            <thead className="bg-[#FAF9F5] text-xs uppercase text-[#3F3F46]">
+              <tr>{['Abone No', 'Ad Soyad', 'T.C. Kimlik No', 'Kullanıcı', 'Tip', 'Durum', 'Telefon', 'İşlemler'].map((heading) => <th className="px-4 py-3" key={heading}>{heading}</th>)}</tr>
+            </thead>
+            <tbody className="divide-y">
+              {filteredAboneler.map((abone) => (
+                <tr key={abone.id}>
+                  <td className="px-4 py-3 font-semibold">{abone.aboneNo}</td>
+                  <td className="px-4 py-3">{abone.adSoyad}</td>
+                  <td className="px-4 py-3">{abone.tcNo}</td>
+                  <td className="px-4 py-3">{abone.kullaniciEmail} <span className="text-zinc-400">({abone.kullaniciId})</span></td>
+                  <td className="px-4 py-3"><StatusBadge status={abone.aboneTipi} /></td>
+                  <td className="px-4 py-3">
+                    <StatusBadge status={abone.durum}>
+                      {abone.durum === 'BEKLIYOR' ? 'ONAY BEKLİYOR' : abone.durum === 'REDDEDILDI' ? 'REDDEDİLDİ' : 'AKTİF'}
+                    </StatusBadge>
+                    {abone.redNedeni && <p className="mt-1 max-w-48 text-xs text-red-700">{abone.redNedeni}</p>}
+                  </td>
+                  <td className="px-4 py-3">{abone.telefon}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap gap-2">
+                      {abone.durum === 'BEKLIYOR' ? (
+                        <>
+                          <button className={primaryButtonClass} onClick={() => approveApplication(abone.id)} type="button">Onayla</button>
+                          <button className={dangerButtonClass} onClick={() => rejectApplication(abone.id)} type="button">Reddet</button>
+                        </>
+                      ) : abone.durum === 'AKTIF' ? (
+                        <>
+                          <button aria-label="Abone için sayaç ekle" className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-semibold hover:bg-zinc-50" onClick={() => navigate(`/admin/sayaclar?aboneId=${encodeURIComponent(abone.id)}`)} type="button"><Plus className="size-3.5" /> Sayaç Ekle</button>
+                          <button aria-label="Aboneyi düzenle" className="rounded-lg border p-2 hover:bg-zinc-50" onClick={() => setAboneForm({ ...abone, kullaniciId: String(abone.kullaniciId) })} type="button"><Pencil className="size-4" /></button>
+                          {isAdmin && <button aria-label="Aboneyi sil" className={dangerButtonClass} onClick={() => removeRecord('aboneler', abone.id)} type="button"><Trash2 className="size-4" /></button>}
+                        </>
+                      ) : null}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {!filteredAboneler.length && <tr><td className="p-8 text-center text-zinc-500" colSpan="8">Abone kaydı bulunamadı.</td></tr>}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   )

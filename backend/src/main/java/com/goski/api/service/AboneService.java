@@ -1,15 +1,22 @@
 package com.goski.api.service;
 
 import com.goski.api.dto.request.AboneCreateRequest;
+import com.goski.api.dto.request.AboneBasvuruRequest;
+import com.goski.api.dto.request.AboneOnayRequest;
+import com.goski.api.dto.request.AboneRedRequest;
 import com.goski.api.dto.request.AboneUpdateRequest;
 import com.goski.api.dto.response.AboneResponse;
 import com.goski.api.entity.Abone;
 import com.goski.api.entity.Kullanici;
+import com.goski.api.entity.enums.AboneDurum;
+import com.goski.api.entity.enums.BildirimTuru;
+import com.goski.api.exception.BusinessException;
 import com.goski.api.exception.ConflictException;
 import com.goski.api.exception.ResourceNotFoundException;
 import com.goski.api.repository.AboneRepository;
 import com.goski.api.repository.KullaniciRepository;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +28,7 @@ public class AboneService {
 
     private final AboneRepository aboneRepository;
     private final KullaniciRepository kullaniciRepository;
+    private final BildirimService bildirimService;
 
     @Transactional
     public AboneResponse create(AboneCreateRequest request) {
@@ -38,8 +46,76 @@ public class AboneService {
                 .telefon(request.telefon())
                 .adres(request.adres())
                 .aboneTipi(request.aboneTipi())
+                .durum(AboneDurum.AKTIF)
                 .build();
         return toResponse(aboneRepository.save(abone));
+    }
+
+    @Transactional
+    public AboneResponse basvuruYap(AboneBasvuruRequest request, String email) {
+        Kullanici kullanici = kullaniciRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Kullanıcı bulunamadı."));
+        Abone abone = Abone.builder()
+                .kullanici(kullanici)
+                .aboneNo(nextAboneNo("BSV-"))
+                .adSoyad(request.adSoyad().trim())
+                .tcNo(request.tcNo().trim())
+                .telefon(request.telefon().trim())
+                .adres(request.adres().trim())
+                .aboneTipi(request.aboneTipi())
+                .durum(AboneDurum.BEKLIYOR)
+                .build();
+        return toResponse(aboneRepository.save(abone));
+    }
+
+    @Transactional
+    public AboneResponse onayla(Long id, AboneOnayRequest request) {
+        Abone abone = findAbone(id);
+        if (abone.getDurum() != AboneDurum.BEKLIYOR) {
+            throw new BusinessException("Sadece onay bekleyen başvurular onaylanabilir.");
+        }
+
+        String aboneNo = request == null ? null : request.aboneNo();
+        if (aboneNo == null || aboneNo.isBlank()) {
+            aboneNo = nextAboneNo("ABN-");
+        } else {
+            aboneNo = aboneNo.trim();
+            if (aboneRepository.existsByAboneNo(aboneNo)) {
+                throw new ConflictException("Bu abone numarası zaten kayıtlı.");
+            }
+        }
+
+        abone.setAboneNo(aboneNo);
+        abone.setDurum(AboneDurum.AKTIF);
+        abone.setRedNedeni(null);
+        Abone onaylananAbone = aboneRepository.save(abone);
+        bildirimService.kullaniciyaBildirimOlustur(
+                abone.getKullanici(),
+                "Abonelik Başvurunuz Onaylandı",
+                "Abonelik başvurunuz onaylandı. Abone numaranız: " + aboneNo,
+                BildirimTuru.GENEL
+        );
+        return toResponse(onaylananAbone);
+    }
+
+    @Transactional
+    public AboneResponse reddet(Long id, AboneRedRequest request) {
+        Abone abone = findAbone(id);
+        if (abone.getDurum() != AboneDurum.BEKLIYOR) {
+            throw new BusinessException("Sadece onay bekleyen başvurular reddedilebilir.");
+        }
+
+        String redNedeni = request.redNedeni().trim();
+        abone.setDurum(AboneDurum.REDDEDILDI);
+        abone.setRedNedeni(redNedeni);
+        Abone reddedilenAbone = aboneRepository.save(abone);
+        bildirimService.kullaniciyaBildirimOlustur(
+                abone.getKullanici(),
+                "Abonelik Başvurunuz Reddedildi",
+                "Abonelik başvurunuz reddedildi. Red nedeni: " + redNedeni,
+                BildirimTuru.GENEL
+        );
+        return toResponse(reddedilenAbone);
     }
 
     public List<AboneResponse> getAll() {
@@ -92,6 +168,29 @@ public class AboneService {
                 .orElseThrow(() -> new ResourceNotFoundException("Kullanıcı bulunamadı."));
     }
 
+    private String nextAboneNo(String prefix) {
+        int nextNumber = aboneRepository.findAll().stream()
+                .map(Abone::getAboneNo)
+                .filter(Objects::nonNull)
+                .filter(aboneNo -> aboneNo.startsWith(prefix))
+                .mapToInt(aboneNo -> numericSuffix(aboneNo, prefix))
+                .max()
+                .orElse(1000) + 1;
+        String candidate = prefix + nextNumber;
+        while (aboneRepository.existsByAboneNo(candidate)) {
+            candidate = prefix + ++nextNumber;
+        }
+        return candidate;
+    }
+
+    private int numericSuffix(String aboneNo, String prefix) {
+        try {
+            return Integer.parseInt(aboneNo.substring(prefix.length()));
+        } catch (NumberFormatException exception) {
+            return 0;
+        }
+    }
+
     private AboneResponse toResponse(Abone abone) {
         Kullanici kullanici = abone.getKullanici();
         return new AboneResponse(
@@ -103,7 +202,9 @@ public class AboneService {
                 abone.getTcNo(),
                 abone.getTelefon(),
                 abone.getAdres(),
-                abone.getAboneTipi()
+                abone.getAboneTipi(),
+                abone.getDurum(),
+                abone.getRedNedeni()
         );
     }
 }
