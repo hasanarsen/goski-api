@@ -4,7 +4,9 @@ import com.goski.api.dto.request.OkumaCreateRequest;
 import com.goski.api.dto.response.OkumaResponse;
 import com.goski.api.entity.Okuma;
 import com.goski.api.entity.Sayac;
+import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.OkumaKaynak;
+import com.goski.api.entity.enums.SayacDurum;
 import com.goski.api.exception.BusinessException;
 import com.goski.api.exception.ResourceNotFoundException;
 import com.goski.api.repository.KullaniciRepository;
@@ -17,9 +19,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
@@ -37,6 +41,7 @@ public class OkumaService {
     private final SayacRepository sayacRepository;
     private final KullaniciRepository kullaniciRepository;
     private final RedisMetrikService redisMetrikService;
+    private final BildirimService bildirimService;
 
     public List<OkumaResponse> getAll() {
         return okumaRepository.findAll().stream()
@@ -78,27 +83,41 @@ public class OkumaService {
 
         if (oncekiOkuma.isPresent()) {
             BigDecimal guncelTuketim = request.degerM3().subtract(oncekiOkuma.get().getDegerM3());
+            OffsetDateTime ucAyOnceGunBaslangici = okumaZamani
+                    .atZoneSameInstant(ZoneId.of("Europe/Istanbul"))
+                    .toLocalDate()
+                    .minusMonths(3)
+                    .atStartOfDay(ZoneId.of("Europe/Istanbul"))
+                    .toOffsetDateTime();
             List<Okuma> sonUcAyOkumalari = okumaRepository
-                    .findBySayacIdAndOkumaZamaniAfterOrderByOkumaZamaniDesc(
+                    .findBySayacIdAndOkumaZamaniGreaterThanEqualOrderByOkumaZamaniDesc(
                             request.sayacId(),
-                            OffsetDateTime.now().minusMonths(3)
+                            ucAyOnceGunBaslangici
                     );
             if (sonUcAyOkumalari.size() >= 2) {
                 BigDecimal ucAylikTuketim = sonUcAyOkumalari.get(0).getDegerM3()
                         .subtract(sonUcAyOkumalari.get(sonUcAyOkumalari.size() - 1).getDegerM3());
-                BigDecimal aylikOrtalama = ucAylikTuketim.divide(
-                        BigDecimal.valueOf(3),
+                int donemSayisi = sonUcAyOkumalari.size() - 1;
+                BigDecimal donemOrtalamasi = ucAylikTuketim.divide(
+                        BigDecimal.valueOf(donemSayisi),
                         2,
                         RoundingMode.HALF_UP
                 );
-                if (guncelTuketim.compareTo(aylikOrtalama.multiply(BigDecimal.valueOf(3))) > 0) {
+                if (guncelTuketim.compareTo(donemOrtalamasi.multiply(BigDecimal.valueOf(3))) > 0) {
                     sayac.setKacakSuphesi(true);
                     sayacRepository.save(sayac);
+                    bildirimService.kullaniciyaBildirimOlustur(
+                            sayac.getAbone().getKullanici(),
+                            "Acil: Sayaçta kaçak şüphesi",
+                            "Sayacınızda olağan dışı su tüketimi nedeniyle kaçak şüphesi tespit edildi. "
+                                    + "Lütfen tesisatınızı kontrol ediniz.",
+                            BildirimTuru.GENEL
+                    );
                     log.warn(
                             "Sayaçta kaçak şüphesi tespit edildi. sayaçId={}, güncelTüketim={}, üçAylıkOrtalama={}",
                             sayac.getId(),
                             guncelTuketim,
-                            aylikOrtalama
+                            donemOrtalamasi
                     );
                 }
             }
@@ -134,28 +153,39 @@ public class OkumaService {
                     line = line.substring(1);
                 }
                 String trimmedLine = line.trim();
-                if (trimmedLine.isEmpty()
-                        || trimmedLine.startsWith("#")
-                        || trimmedLine.toLowerCase(java.util.Locale.ROOT).startsWith("sayacid")) {
+                if (trimmedLine.isEmpty() || trimmedLine.startsWith("#")) {
                     continue;
                 }
 
-                String[] columns = trimmedLine.split(",", -1);
-                if (columns.length < 2 || columns.length > 3) {
-                    throw csvBusinessException(lineNumber, "İki veya üç sütun bekleniyor.");
+                String delimiter = trimmedLine.contains(";") ? ";" : ",";
+                String[] columns = trimmedLine.split(java.util.regex.Pattern.quote(delimiter), -1);
+                String firstColumn = columns[0].trim().toLowerCase(Locale.ROOT);
+                if (firstColumn.startsWith("sayacid")
+                        || firstColumn.startsWith("serino")
+                        || firstColumn.startsWith("sayacserino")) {
+                    continue;
+                }
+
+                boolean templateFormat = columns.length == 5;
+                if (templateFormat && columns[3].isBlank()) {
+                    continue;
+                }
+                if (!templateFormat && (columns.length < 2 || columns.length > 3)) {
+                    throw csvBusinessException(lineNumber, "İki veya üç sütun ya da beş sütunlu şablon bekleniyor.");
                 }
 
                 try {
-                    Long sayacId = Long.valueOf(columns[0].trim());
-                    BigDecimal degerM3 = new BigDecimal(columns[1].trim());
-                    if (sayacId <= 0) {
-                        throw new NumberFormatException("Sayaç kimliği pozitif olmalıdır.");
-                    }
+                    Long sayacId = resolveSayacId(columns[0].trim());
+                    BigDecimal degerM3 = parseReadingValue(
+                            columns[templateFormat ? 3 : 1],
+                            delimiter
+                    );
                     if (degerM3.signum() < 0) {
                         throw new NumberFormatException("Okuma değeri negatif olamaz.");
                     }
-                    OffsetDateTime okumaZamani = columns.length == 3 && !columns[2].isBlank()
-                            ? OffsetDateTime.parse(columns[2].trim())
+                    String timestamp = templateFormat ? columns[4] : columns.length == 3 ? columns[2] : "";
+                    OffsetDateTime okumaZamani = !timestamp.isBlank()
+                            ? OffsetDateTime.parse(timestamp.trim())
                             : null;
                     responses.add(yeniOkumaEkle(new OkumaCreateRequest(
                             sayacId,
@@ -173,6 +203,53 @@ public class OkumaService {
             throw new BusinessException("CSV dosyası okunamadı.", exception);
         }
         return responses;
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] topluOkumaSablonuOlustur() {
+        StringBuilder csv = new StringBuilder("\uFEFFseriNo,aboneNo,sonOkumaM3,yeniDegerM3,okumaZamani\r\n");
+        for (Sayac sayac : sayacRepository.findByDurum(SayacDurum.AKTIF)) {
+            BigDecimal sonOkumaDegeri = okumaRepository.findFirstBySayacIdOrderByOkumaZamaniDesc(sayac.getId())
+                    .map(Okuma::getDegerM3)
+                    .orElse(BigDecimal.ZERO);
+            csv.append(csvColumn(sayac.getSeriNo())).append(',')
+                    .append(csvColumn(sayac.getAbone().getAboneNo())).append(',')
+                    .append(sonOkumaDegeri.toPlainString()).append(",,\r\n");
+        }
+        return csv.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
+    private Long resolveSayacId(String identifier) {
+        if (identifier.matches("\\d+")) {
+            Long sayacId = Long.valueOf(identifier);
+            if (sayacId <= 0) {
+                throw new NumberFormatException("Sayaç kimliği pozitif olmalıdır.");
+            }
+            return sayacId;
+        }
+        return sayacRepository.findBySeriNoIgnoreCase(identifier)
+                .map(Sayac::getId)
+                .orElseThrow(() -> new BusinessException(
+                        "Seri numarası ile eşleşen sayaç bulunamadı: " + identifier
+                ));
+    }
+
+    private BigDecimal parseReadingValue(String value, String delimiter) {
+        String normalizedValue = value.trim();
+        if (";".equals(delimiter) && normalizedValue.contains(",")) {
+            if (normalizedValue.contains(".")) {
+                normalizedValue = normalizedValue.replace(".", "");
+            }
+            normalizedValue = normalizedValue.replace(',', '.');
+        }
+        return new BigDecimal(normalizedValue);
+    }
+
+    private String csvColumn(String value) {
+        if (value.contains(",") || value.contains("\"") || value.contains("\r") || value.contains("\n")) {
+            return "\"" + value.replace("\"", "\"\"") + "\"";
+        }
+        return value;
     }
 
     private BusinessException csvBusinessException(int lineNumber, String message) {

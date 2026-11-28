@@ -1,6 +1,7 @@
 package com.goski.api.controller;
 
 import com.goski.api.dto.request.BildirimCreateRequest;
+import com.goski.api.dto.request.FcmTokenRequest;
 import com.goski.api.dto.response.BildirimResponse;
 import com.goski.api.dto.response.OkunmamisBildirimSayisiResponse;
 import com.goski.api.service.BildirimService;
@@ -60,5 +61,15 @@ public class BildirimController {
             @Valid @RequestBody BildirimCreateRequest request
     ) {
         return ResponseEntity.status(HttpStatus.CREATED).body(bildirimService.bildirimGonder(request));
+    }
+
+    @PostMapping("/fcm-token")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> fcmTokenKaydet(
+            @Valid @RequestBody FcmTokenRequest request,
+            Authentication authentication
+    ) {
+        bildirimService.fcmTokenKaydet(authentication.getName(), request.token());
+        return ResponseEntity.noContent().build();
     }
 }

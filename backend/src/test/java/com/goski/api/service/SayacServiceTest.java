@@ -9,16 +9,24 @@ import static org.mockito.Mockito.when;
 
 import com.goski.api.dto.request.SayacCreateRequest;
 import com.goski.api.dto.response.SayacResponse;
+import com.goski.api.dto.response.TuketimNoktasiResponse;
 import com.goski.api.entity.Abone;
 import com.goski.api.entity.Kullanici;
+import com.goski.api.entity.Okuma;
 import com.goski.api.entity.Sayac;
 import com.goski.api.entity.enums.AboneTipi;
+import com.goski.api.entity.enums.OkumaKaynak;
 import com.goski.api.entity.enums.Rol;
 import com.goski.api.entity.enums.SayacDurum;
+import com.goski.api.exception.BusinessException;
 import com.goski.api.exception.ConflictException;
 import com.goski.api.repository.AboneRepository;
+import com.goski.api.repository.OkumaRepository;
 import com.goski.api.repository.SayacRepository;
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,6 +44,9 @@ class SayacServiceTest {
 
     @Mock
     private AboneRepository aboneRepository;
+
+    @Mock
+    private OkumaRepository okumaRepository;
 
     @InjectMocks
     private SayacService sayacService;
@@ -107,6 +118,66 @@ class SayacServiceTest {
     }
 
     @Test
+    void getTuketimGrafigiCalculatesChronologicalConsumptionBeforeDateFiltering() {
+        when(sayacRepository.findById(19L))
+                .thenReturn(Optional.of(sayac(19L, "owner@example.com")));
+        when(okumaRepository.findBySayacIdOrderByOkumaZamaniAsc(19L)).thenReturn(List.of(
+                okuma("2026-01-01T10:00:00Z", "100.000"),
+                okuma("2026-01-10T10:00:00Z", "110.000"),
+                okuma("2026-01-20T10:00:00Z", "125.000"),
+                okuma("2026-01-30T10:00:00Z", "140.000")
+        ));
+
+        List<TuketimNoktasiResponse> response = sayacService.getTuketimGrafigi(
+                19L,
+                LocalDate.of(2026, 1, 10),
+                LocalDate.of(2026, 1, 20),
+                "owner@example.com",
+                false
+        );
+
+        assertEquals(2, response.size());
+        assertEquals("2026-01-10", response.get(0).donem());
+        assertEquals(new BigDecimal("110.000"), response.get(0).endeksM3());
+        assertEquals(new BigDecimal("10.000"), response.get(0).tuketimM3());
+        assertEquals("2026-01-20", response.get(1).donem());
+        assertEquals(new BigDecimal("15.000"), response.get(1).tuketimM3());
+    }
+
+    @Test
+    void getTuketimGrafigiRejectsEndDateBeforeStartDate() {
+        assertThrows(
+                BusinessException.class,
+                () -> sayacService.getTuketimGrafigi(
+                        19L,
+                        LocalDate.of(2026, 1, 20),
+                        LocalDate.of(2026, 1, 10),
+                        "owner@example.com",
+                        false
+                )
+        );
+    }
+
+    @Test
+    void getTuketimGrafigiDeniesAnotherUsersSayac() {
+        when(sayacRepository.findById(19L))
+                .thenReturn(Optional.of(sayac(19L, "owner@example.com")));
+
+        assertThrows(
+                AccessDeniedException.class,
+                () -> sayacService.getTuketimGrafigi(
+                        19L,
+                        null,
+                        null,
+                        "other@example.com",
+                        false
+                )
+        );
+
+        verify(okumaRepository, never()).findBySayacIdOrderByOkumaZamaniAsc(19L);
+    }
+
+    @Test
     void kacakSuphesiTemizleClearsFlagAndReturnsUpdatedResponse() {
         Sayac sayac = sayac(19L, "owner@example.com");
         sayac.setKacakSuphesi(true);
@@ -134,6 +205,14 @@ class SayacServiceTest {
                 .kurulumTarihi(LocalDate.of(2026, 1, 15))
                 .durum(SayacDurum.AKTIF)
                 .kacakSuphesi(false)
+                .build();
+    }
+
+    private Okuma okuma(String okumaZamani, String degerM3) {
+        return Okuma.builder()
+                .degerM3(new BigDecimal(degerM3))
+                .okumaZamani(OffsetDateTime.parse(okumaZamani))
+                .kaynak(OkumaKaynak.MANUEL)
                 .build();
     }
 

@@ -84,14 +84,28 @@ public class FaturaService {
         }
 
         Okuma sonOkuma = okumalar.get(0);
-        Okuma oncekiOkuma = okumalar.get(1);
-        LocalDate donemBaslangic = oncekiOkuma.getOkumaZamani().toLocalDate();
         LocalDate donemBitis = sonOkuma.getOkumaZamani().toLocalDate();
-        if (faturaRepository.existsBySayacIdAndDonemBitis(sayacId, donemBitis)) {
-            throw new BusinessException("Bu sayaç ve dönem için fatura zaten oluşturulmuş.");
+        Fatura sonFatura = faturaRepository.findFirstBySayacIdOrderByDonemBitisDesc(sayacId)
+                .orElse(null);
+
+        Okuma baslangicOkumasi;
+        if (sonFatura == null) {
+            baslangicOkumasi = okumalar.get(okumalar.size() - 1);
+        } else {
+            if (!donemBitis.isAfter(sonFatura.getDonemBitis())) {
+                throw new BusinessException("Son fatura döneminden sonra yeni sayaç okuması bulunamadı.");
+            }
+            baslangicOkumasi = okumalar.stream()
+                    .filter(okuma -> !okuma.getOkumaZamani().toLocalDate()
+                            .isAfter(sonFatura.getDonemBitis()))
+                    .findFirst()
+                    .orElseThrow(() -> new BusinessException(
+                            "Son fatura dönemine ait sayaç okuması bulunamadı."
+                    ));
         }
 
-        BigDecimal tuketimM3 = sonOkuma.getDegerM3().subtract(oncekiOkuma.getDegerM3());
+        LocalDate donemBaslangic = baslangicOkumasi.getOkumaZamani().toLocalDate();
+        BigDecimal tuketimM3 = sonOkuma.getDegerM3().subtract(baslangicOkumasi.getDegerM3());
         if (tuketimM3.signum() < 0) {
             throw new BusinessException("Sayaç tüketimi negatif olamaz.");
         }
@@ -148,7 +162,17 @@ public class FaturaService {
                 FaturaDurum.BEKLIYOR,
                 LocalDate.now()
         );
-        gecikenFaturalar.forEach(fatura -> fatura.setDurum(FaturaDurum.GECIKMIS));
+        gecikenFaturalar.forEach(fatura -> {
+            fatura.setDurum(FaturaDurum.GECIKMIS);
+            bildirimService.kullaniciyaBildirimOlustur(
+                    fatura.getAbone().getKullanici(),
+                    "Faturanızın son ödeme tarihi geçti",
+                    fatura.getDonemBaslangic() + " - " + fatura.getDonemBitis()
+                            + " dönemi için " + fatura.getTutar()
+                            + " TL tutarındaki faturanız gecikmeye düşmüştür.",
+                    BildirimTuru.FATURA
+            );
+        });
         faturaRepository.saveAll(gecikenFaturalar);
         return gecikenFaturalar.size();
     }
@@ -172,7 +196,17 @@ public class FaturaService {
                 .yontem(OdemeYontem.SIMULASYON)
                 .referansNo(referansNo)
                 .build();
-        return toOdemeResponse(odemeRepository.save(odeme));
+        Odeme kaydedilenOdeme = odemeRepository.save(odeme);
+        bildirimService.kullaniciyaBildirimOlustur(
+                fatura.getAbone().getKullanici(),
+                "Fatura ödemeniz onaylandı",
+                fatura.getDonemBaslangic() + " - " + fatura.getDonemBitis()
+                        + " dönemi için " + fatura.getTutar()
+                        + " TL tutarındaki ödemeniz alındı. Referans numarası: "
+                        + kaydedilenOdeme.getReferansNo() + ".",
+                BildirimTuru.FATURA
+        );
+        return toOdemeResponse(kaydedilenOdeme);
     }
 
     @Transactional(readOnly = true)

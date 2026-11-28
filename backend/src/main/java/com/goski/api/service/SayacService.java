@@ -3,12 +3,19 @@ package com.goski.api.service;
 import com.goski.api.dto.request.SayacCreateRequest;
 import com.goski.api.dto.request.SayacUpdateRequest;
 import com.goski.api.dto.response.SayacResponse;
+import com.goski.api.dto.response.TuketimNoktasiResponse;
 import com.goski.api.entity.Abone;
+import com.goski.api.entity.Okuma;
 import com.goski.api.entity.Sayac;
+import com.goski.api.exception.BusinessException;
 import com.goski.api.exception.ConflictException;
 import com.goski.api.exception.ResourceNotFoundException;
 import com.goski.api.repository.AboneRepository;
+import com.goski.api.repository.OkumaRepository;
 import com.goski.api.repository.SayacRepository;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
@@ -22,6 +29,7 @@ public class SayacService {
 
     private final SayacRepository sayacRepository;
     private final AboneRepository aboneRepository;
+    private final OkumaRepository okumaRepository;
 
     @Transactional
     public SayacResponse create(SayacCreateRequest request) {
@@ -67,6 +75,48 @@ public class SayacService {
             throw new AccessDeniedException("Bu sayacı görüntüleme yetkiniz yok.");
         }
         return toResponse(sayac);
+    }
+
+    @Transactional(readOnly = true)
+    public List<TuketimNoktasiResponse> getTuketimGrafigi(
+            Long sayacId,
+            LocalDate baslangic,
+            LocalDate bitis,
+            String requesterEmail,
+            boolean isStaff
+    ) {
+        if (baslangic != null && bitis != null && bitis.isBefore(baslangic)) {
+            throw new BusinessException("Bitiş tarihi başlangıç tarihinden önce olamaz.");
+        }
+
+        Sayac sayac = findSayac(sayacId);
+        if (!isStaff && !sayac.getAbone().getKullanici().getEmail().equals(requesterEmail)) {
+            throw new AccessDeniedException("Bu sayacın tüketim bilgilerini görüntüleme yetkiniz yok.");
+        }
+
+        List<Okuma> okumalar = okumaRepository.findBySayacIdOrderByOkumaZamaniAsc(sayacId);
+        List<TuketimNoktasiResponse> noktalar = new ArrayList<>(okumalar.size());
+        BigDecimal oncekiEndeks = null;
+        for (Okuma okuma : okumalar) {
+            BigDecimal tuketimM3 = oncekiEndeks == null
+                    ? BigDecimal.ZERO
+                    : okuma.getDegerM3().subtract(oncekiEndeks).setScale(3);
+            noktalar.add(new TuketimNoktasiResponse(
+                    okuma.getOkumaZamani(),
+                    okuma.getOkumaZamani().toLocalDate().toString(),
+                    okuma.getDegerM3(),
+                    tuketimM3
+            ));
+            oncekiEndeks = okuma.getDegerM3();
+        }
+
+        return noktalar.stream()
+                .filter(nokta -> {
+                    LocalDate okumaTarihi = nokta.okumaZamani().toLocalDate();
+                    return (baslangic == null || !okumaTarihi.isBefore(baslangic))
+                            && (bitis == null || !okumaTarihi.isAfter(bitis));
+                })
+                .toList();
     }
 
     @Transactional

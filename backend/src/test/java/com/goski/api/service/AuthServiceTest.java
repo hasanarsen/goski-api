@@ -12,10 +12,12 @@ import com.goski.api.dto.request.LoginRequest;
 import com.goski.api.dto.request.RegisterRequest;
 import com.goski.api.dto.response.AuthResponse;
 import com.goski.api.dto.response.UserInfoResponse;
+import com.goski.api.entity.Abone;
 import com.goski.api.entity.Kullanici;
 import com.goski.api.entity.enums.Rol;
 import com.goski.api.exception.ConflictException;
 import com.goski.api.exception.ResourceNotFoundException;
+import com.goski.api.repository.AboneRepository;
 import com.goski.api.repository.KullaniciRepository;
 import com.goski.api.security.JwtService;
 import java.time.OffsetDateTime;
@@ -27,11 +29,15 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
+
+    @Mock
+    private AboneRepository aboneRepository;
 
     @Mock
     private KullaniciRepository kullaniciRepository;
@@ -105,6 +111,41 @@ class AuthServiceTest {
         assertEquals("jwt-token", response.token());
         assertEquals(42L, response.userId());
         assertEquals("abone@example.com", response.email());
+    }
+
+    @Test
+    void loginAuthenticatesWithCaseInsensitiveAboneNoAndReturnsToken() {
+        Kullanici kullanici = kullanici();
+        Abone abone = Abone.builder()
+                .aboneNo("ABN-1001")
+                .kullanici(kullanici)
+                .build();
+        when(aboneRepository.findByAboneNoIgnoreCase("aBn-1001")).thenReturn(Optional.of(abone));
+        when(kullaniciRepository.findByEmail("abone@example.com")).thenReturn(Optional.of(kullanici));
+        when(jwtService.generateToken(kullanici)).thenReturn("jwt-token");
+
+        AuthResponse response = authService.login(
+                new LoginRequest("  aBn-1001  ", "guclu-sifre")
+        );
+
+        verify(authenticationManager).authenticate(
+                new UsernamePasswordAuthenticationToken("abone@example.com", "guclu-sifre")
+        );
+        assertEquals("jwt-token", response.token());
+        assertEquals("abone@example.com", response.email());
+    }
+
+    @Test
+    void loginThrowsBadCredentialsWhenAboneNoDoesNotExist() {
+        when(aboneRepository.findByAboneNoIgnoreCase("ABN-9999")).thenReturn(Optional.empty());
+
+        assertThrows(
+                BadCredentialsException.class,
+                () -> authService.login(new LoginRequest(" ABN-9999 ", "guclu-sifre"))
+        );
+
+        verify(authenticationManager, never()).authenticate(any());
+        verify(kullaniciRepository, never()).findByEmail(any());
     }
 
     @Test

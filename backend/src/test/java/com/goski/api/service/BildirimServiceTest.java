@@ -11,10 +11,12 @@ import static org.mockito.Mockito.when;
 import com.goski.api.dto.request.BildirimCreateRequest;
 import com.goski.api.dto.response.BildirimResponse;
 import com.goski.api.entity.Bildirim;
+import com.goski.api.entity.FcmToken;
 import com.goski.api.entity.Kullanici;
 import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.Rol;
 import com.goski.api.repository.BildirimRepository;
+import com.goski.api.repository.FcmTokenRepository;
 import com.goski.api.repository.KullaniciRepository;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -36,6 +38,15 @@ class BildirimServiceTest {
 
     @Mock
     private KullaniciRepository kullaniciRepository;
+
+    @Mock
+    private FcmTokenRepository fcmTokenRepository;
+
+    @Mock
+    private FirebasePushService firebasePushService;
+
+    @Mock
+    private EmailBildirimService emailBildirimService;
 
     @InjectMocks
     private BildirimService bildirimService;
@@ -60,6 +71,10 @@ class BildirimServiceTest {
         assertEquals(BildirimTuru.GENEL, responses.get(0).tur());
         assertFalse(responses.get(0).okundu());
         assertNotNull(responses.get(0).olusturmaZamani());
+        verify(emailBildirimService).epostaGonder(
+                "abone@example.com", "Başlık", "Mesaj", BildirimTuru.GENEL
+        );
+        verify(firebasePushService).kullaniciyaPushGonder(1L, "Başlık", "Mesaj");
     }
 
     @Test
@@ -85,9 +100,51 @@ class BildirimServiceTest {
 
         assertEquals(2, responses.size());
         assertEquals(List.of(1L, 2L), responses.stream().map(BildirimResponse::kullaniciId).toList());
+        verify(emailBildirimService).cokluEpostaGonder(
+                List.of("bir@example.com", "iki@example.com"),
+                "Duyuru",
+                "Genel mesaj",
+                BildirimTuru.DUYURU
+        );
         ArgumentCaptor<Iterable<Bildirim>> captor = ArgumentCaptor.forClass(Iterable.class);
         verify(bildirimRepository).saveAll(captor.capture());
         assertEquals(2L, captor.getValue().spliterator().getExactSizeIfKnown());
+        verify(firebasePushService).cokluPushGonder(List.of(1L, 2L), "Duyuru", "Genel mesaj");
+    }
+
+    @Test
+    void fcmTokenKaydetVarOlanTokeninSahibiniGunceller() {
+        Kullanici yeniSahip = kullanici(1L, "bir@example.com", true);
+        FcmToken token = FcmToken.builder()
+                .id(4L)
+                .kullanici(kullanici(2L, "iki@example.com", true))
+                .token("fcm-token")
+                .olusturmaZamani(OffsetDateTime.now())
+                .build();
+        when(kullaniciRepository.findByEmail(yeniSahip.getEmail())).thenReturn(Optional.of(yeniSahip));
+        when(fcmTokenRepository.findByToken("fcm-token")).thenReturn(Optional.of(token));
+        when(fcmTokenRepository.save(token)).thenReturn(token);
+
+        bildirimService.fcmTokenKaydet(yeniSahip.getEmail(), "fcm-token");
+
+        assertEquals(yeniSahip.getId(), token.getKullanici().getId());
+        verify(fcmTokenRepository).save(token);
+    }
+
+    @Test
+    void fcmTokenKaydetYeniTokenOlusturur() {
+        Kullanici kullanici = kullanici(1L, "bir@example.com", true);
+        when(kullaniciRepository.findByEmail(kullanici.getEmail())).thenReturn(Optional.of(kullanici));
+        when(fcmTokenRepository.findByToken("yeni-fcm-token")).thenReturn(Optional.empty());
+        when(fcmTokenRepository.save(any(FcmToken.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        bildirimService.fcmTokenKaydet(kullanici.getEmail(), "yeni-fcm-token");
+
+        ArgumentCaptor<FcmToken> tokenCaptor = ArgumentCaptor.forClass(FcmToken.class);
+        verify(fcmTokenRepository).save(tokenCaptor.capture());
+        assertEquals("yeni-fcm-token", tokenCaptor.getValue().getToken());
+        assertEquals(kullanici.getId(), tokenCaptor.getValue().getKullanici().getId());
+        assertNotNull(tokenCaptor.getValue().getOlusturmaZamani());
     }
 
     @Test

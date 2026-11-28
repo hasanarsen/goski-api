@@ -4,16 +4,19 @@ import com.goski.api.dto.request.LoginRequest;
 import com.goski.api.dto.request.RegisterRequest;
 import com.goski.api.dto.response.AuthResponse;
 import com.goski.api.dto.response.UserInfoResponse;
+import com.goski.api.entity.Abone;
 import com.goski.api.entity.Kullanici;
 import com.goski.api.entity.enums.Rol;
 import com.goski.api.exception.ConflictException;
 import com.goski.api.exception.ResourceNotFoundException;
+import com.goski.api.repository.AboneRepository;
 import com.goski.api.repository.KullaniciRepository;
 import com.goski.api.security.JwtService;
 import java.time.OffsetDateTime;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,6 +25,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AuthService {
 
+    private final AboneRepository aboneRepository;
     private final KullaniciRepository kullaniciRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
@@ -45,7 +49,14 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
-        String email = normalizeEmail(request.email());
+        String giris = request.email().trim();
+        String email = giris.contains("@")
+                ? normalizeEmail(giris)
+                : aboneRepository.findByAboneNoIgnoreCase(giris)
+                        .map(Abone::getKullanici)
+                        .map(Kullanici::getEmail)
+                        .map(this::normalizeEmail)
+                        .orElseThrow(() -> new BadCredentialsException("Bad credentials"));
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(email, request.sifre())
         );

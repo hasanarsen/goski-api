@@ -6,6 +6,7 @@ import com.goski.api.service.OkumaService;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -65,5 +66,15 @@ public class OkumaController {
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(okumaService.topluOkumaYukle(file, authentication.getName()));
+    }
+
+    @GetMapping("/toplu/sablon")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<byte[]> topluOkumaSablonuIndir() {
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"goski-okuma-sablonu.csv\"")
+                .body(okumaService.topluOkumaSablonuOlustur());
     }
 }

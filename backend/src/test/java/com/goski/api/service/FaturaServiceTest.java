@@ -126,10 +126,8 @@ class FaturaServiceTest {
                 okuma(sayac, "140", "2025-02-01T10:00:00Z"),
                 okuma(sayac, "100", "2025-01-01T10:00:00Z")
         ));
-        when(faturaRepository.existsBySayacIdAndDonemBitis(
-                19L,
-                java.time.LocalDate.of(2025, 2, 1)
-        )).thenReturn(false);
+        when(faturaRepository.findFirstBySayacIdOrderByDonemBitisDesc(19L))
+                .thenReturn(Optional.empty());
         when(tarifeRepository.findFirstByAboneTipiOrderByGecerlilikBaslangicDesc(AboneTipi.KONUT))
                 .thenReturn(Optional.of(tarife));
         when(tarifeKademeRepository.findByTarifeIdOrderByAltLimitM3Asc(4L))
@@ -167,30 +165,68 @@ class FaturaServiceTest {
                 .thenReturn(List.of(okuma(sayac(19L, "owner@example.com"), "100", "2025-02-01T10:00:00Z")));
 
         assertThrows(BusinessException.class, () -> faturaService.sayacIcinFaturaOlustur(19L));
-
         verify(faturaRepository, never()).save(any(Fatura.class));
     }
 
     @Test
-    void sayacIcinFaturaOlusturMukerrerDonemFaturasiniEngeller() {
+    void sayacIcinFaturaOlusturSonFaturaDonemindenSonrakiOkumaYoksaHataVerir() {
         Sayac sayac = sayac(19L, "owner@example.com");
         when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
         when(okumaRepository.findBySayacIdOrderByOkumaZamaniDesc(19L)).thenReturn(List.of(
                 okuma(sayac, "140", "2025-02-01T10:00:00Z"),
                 okuma(sayac, "100", "2025-01-01T10:00:00Z")
         ));
-        when(faturaRepository.existsBySayacIdAndDonemBitis(19L, LocalDate.of(2025, 2, 1)))
-                .thenReturn(true);
+        when(faturaRepository.findFirstBySayacIdOrderByDonemBitisDesc(19L))
+                .thenReturn(Optional.of(Fatura.builder().donemBitis(LocalDate.of(2025, 2, 1)).build()));
 
-        assertThrows(BusinessException.class, () -> faturaService.sayacIcinFaturaOlustur(19L));
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> faturaService.sayacIcinFaturaOlustur(19L)
+        );
 
+        assertEquals("Son fatura döneminden sonra yeni sayaç okuması bulunamadı.", exception.getMessage());
         verify(faturaRepository, never()).save(any(Fatura.class));
+    }
+
+    @Test
+    void ilkFaturadaEnIlkOkumadanItibarenTuketimiHesaplar() {
+        Sayac sayac = sayac(19L, "owner@example.com");
+        mockFaturaKaydiHazirla(sayac, Optional.empty(), List.of(
+                okuma(sayac, "130", "2025-03-01T10:00:00Z"),
+                okuma(sayac, "115", "2025-02-01T10:00:00Z"),
+                okuma(sayac, "100", "2025-01-01T10:00:00Z")
+        ));
+
+        FaturaResponse response = faturaService.sayacIcinFaturaOlustur(19L);
+
+        assertEquals(new BigDecimal("30"), response.tuketimM3());
+        assertEquals(LocalDate.of(2025, 1, 1), response.donemBaslangic());
+    }
+
+    @Test
+    void sonrakiFaturadaSonFaturalananOkumadanItibarenTuketimiHesaplar() {
+        Sayac sayac = sayac(19L, "owner@example.com");
+        Fatura sonFatura = Fatura.builder().donemBitis(LocalDate.of(2025, 11, 15)).build();
+        mockFaturaKaydiHazirla(sayac, Optional.of(sonFatura), List.of(
+                okuma(sayac, "160", "2025-11-26T10:00:00Z"),
+                okuma(sayac, "145", "2025-11-20T10:00:00Z"),
+                okuma(sayac, "130", "2025-11-15T10:00:00Z")
+        ));
+
+        FaturaResponse response = faturaService.sayacIcinFaturaOlustur(19L);
+
+        assertEquals(new BigDecimal("30"), response.tuketimM3());
+        assertEquals(LocalDate.of(2025, 11, 15), response.donemBaslangic());
     }
 
     @Test
     void gecikmisFaturalariGuncelleGecikenleriGecikmisYaparVeAdediDondurur() {
         Fatura fatura = Fatura.builder()
                 .id(12L)
+                .abone(Abone.builder()
+                        .id(8L)
+                        .kullanici(kullanici(1L, "owner@example.com", Rol.ABONE))
+                        .build())
                 .durum(FaturaDurum.BEKLIYOR)
                 .sonOdemeTarihi(LocalDate.now().minusDays(1))
                 .build();
@@ -204,6 +240,14 @@ class FaturaServiceTest {
         assertEquals(1, guncellenenAdet);
         assertEquals(FaturaDurum.GECIKMIS, fatura.getDurum());
         verify(faturaRepository).saveAll(List.of(fatura));
+        verify(bildirimService).kullaniciyaBildirimOlustur(
+                fatura.getAbone().getKullanici(),
+                "Faturanızın son ödeme tarihi geçti",
+                fatura.getDonemBaslangic() + " - " + fatura.getDonemBitis()
+                        + " dönemi için " + fatura.getTutar()
+                        + " TL tutarındaki faturanız gecikmeye düşmüştür.",
+                BildirimTuru.FATURA
+        );
     }
 
     @Test
@@ -260,6 +304,15 @@ class FaturaServiceTest {
         assertEquals(OdemeYontem.SIMULASYON, odemeCaptor.getValue().getYontem());
         assertTrue(odemeCaptor.getValue().getReferansNo().startsWith("SIM-"));
         verify(faturaRepository).save(fatura);
+        verify(bildirimService).kullaniciyaBildirimOlustur(
+                fatura.getAbone().getKullanici(),
+                "Fatura ödemeniz onaylandı",
+                fatura.getDonemBaslangic() + " - " + fatura.getDonemBitis()
+                        + " dönemi için " + fatura.getTutar()
+                        + " TL tutarındaki ödemeniz alındı. Referans numarası: "
+                        + response.referansNo() + ".",
+                BildirimTuru.FATURA
+        );
     }
 
     @Test
@@ -289,6 +342,27 @@ class FaturaServiceTest {
                 .ustLimitM3(ust == null ? null : new BigDecimal(ust))
                 .birimFiyat(new BigDecimal(fiyat))
                 .build();
+    }
+
+    private void mockFaturaKaydiHazirla(Sayac sayac, Optional<Fatura> sonFatura, List<Okuma> okumalar) {
+        Tarife tarife = Tarife.builder()
+                .id(4L)
+                .ad("Konut tarifesi")
+                .sabitBedel(new BigDecimal("10.00"))
+                .build();
+        when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
+        when(okumaRepository.findBySayacIdOrderByOkumaZamaniDesc(19L)).thenReturn(okumalar);
+        when(faturaRepository.findFirstBySayacIdOrderByDonemBitisDesc(19L)).thenReturn(sonFatura);
+        when(tarifeRepository.findFirstByAboneTipiOrderByGecerlilikBaslangicDesc(AboneTipi.KONUT))
+                .thenReturn(Optional.of(tarife));
+        when(tarifeKademeRepository.findByTarifeIdOrderByAltLimitM3Asc(4L))
+                .thenReturn(List.of(kademe("0", null, "2")));
+        when(faturaRepository.save(any(Fatura.class))).thenAnswer(invocation -> {
+            Fatura fatura = invocation.getArgument(0);
+            fatura.setId(99L);
+            return fatura;
+        });
+        when(odemeRepository.findByFaturaIdOrderByOdemeZamaniDesc(99L)).thenReturn(List.of());
     }
 
     private Sayac sayac(Long id, String ownerEmail) {

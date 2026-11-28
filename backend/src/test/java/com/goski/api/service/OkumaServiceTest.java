@@ -3,6 +3,7 @@ package com.goski.api.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -15,6 +16,7 @@ import com.goski.api.entity.Kullanici;
 import com.goski.api.entity.Okuma;
 import com.goski.api.entity.Sayac;
 import com.goski.api.entity.enums.AboneTipi;
+import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.OkumaKaynak;
 import com.goski.api.entity.enums.Rol;
 import com.goski.api.entity.enums.SayacDurum;
@@ -50,6 +52,9 @@ class OkumaServiceTest {
 
     @Mock
     private RedisMetrikService redisMetrikService;
+
+    @Mock
+    private BildirimService bildirimService;
 
     @InjectMocks
     private OkumaService okumaService;
@@ -153,59 +158,104 @@ class OkumaServiceTest {
     @Test
     void yeniOkumaEkleMarksSayacWhenConsumptionExceedsThreeTimesAverage() {
         Sayac sayac = sayac(19L, "owner@example.com");
+        OffsetDateTime okumaZamani = OffsetDateTime.parse("2025-11-20T14:56:00+03:00");
         when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
         when(kullaniciRepository.findByEmail("staff@example.com"))
                 .thenReturn(Optional.of(kullanici("staff@example.com")));
         when(okumaRepository.findFirstBySayacIdOrderByOkumaZamaniDesc(19L))
-                .thenReturn(Optional.of(okuma(19L, new BigDecimal("100"))));
-        when(okumaRepository.findBySayacIdAndOkumaZamaniAfterOrderByOkumaZamaniDesc(
+                .thenReturn(Optional.of(okuma(19L, new BigDecimal("130"), okumaZamani.minusDays(1))));
+        when(okumaRepository.findBySayacIdAndOkumaZamaniGreaterThanEqualOrderByOkumaZamaniDesc(
                 org.mockito.ArgumentMatchers.eq(19L),
                 any(OffsetDateTime.class)
         )).thenReturn(List.of(
-                okuma(19L, new BigDecimal("100")),
-                okuma(19L, new BigDecimal("90")),
-                okuma(19L, new BigDecimal("80"))
+                okuma(19L, new BigDecimal("130"), okumaZamani.minusDays(1)),
+                okuma(19L, new BigDecimal("120"), okumaZamani.minusDays(10)),
+                okuma(19L, new BigDecimal("110"), okumaZamani.minusDays(20)),
+                okuma(19L, new BigDecimal("100"), okumaZamani.minusDays(30))
         ));
         when(okumaRepository.save(any(Okuma.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         okumaService.yeniOkumaEkle(
-                request(new BigDecimal("140"), OffsetDateTime.now().minusMinutes(1)),
+                request(new BigDecimal("170"), okumaZamani),
                 "staff@example.com"
         );
 
         assertEquals(true, sayac.getKacakSuphesi());
         verify(sayacRepository).save(sayac);
+        verify(bildirimService).kullaniciyaBildirimOlustur(
+                sayac.getAbone().getKullanici(),
+                "Acil: Sayaçta kaçak şüphesi",
+                "Sayacınızda olağan dışı su tüketimi nedeniyle kaçak şüphesi tespit edildi. "
+                        + "Lütfen tesisatınızı kontrol ediniz.",
+                BildirimTuru.GENEL
+        );
     }
 
     @Test
-    void yeniOkumaEkleNormalTuketimdeKacakSuphesiOlusturmaz() {
+    void yeniOkumaEkleBirDonemOrtalamasiniUcAyBolmekYerineBirDonemeBolur() {
         Sayac sayac = sayac(19L, "owner@example.com");
+        OffsetDateTime okumaZamani = OffsetDateTime.parse("2025-11-20T14:56:00+03:00");
         when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
         when(kullaniciRepository.findByEmail("staff@example.com"))
                 .thenReturn(Optional.of(kullanici("staff@example.com")));
         when(okumaRepository.findFirstBySayacIdOrderByOkumaZamaniDesc(19L))
-                .thenReturn(Optional.of(okuma(19L, new BigDecimal("100"))));
-        when(okumaRepository.findBySayacIdAndOkumaZamaniAfterOrderByOkumaZamaniDesc(
+                .thenReturn(Optional.of(okuma(19L, new BigDecimal("650"), okumaZamani.minusDays(1))));
+        when(okumaRepository.findBySayacIdAndOkumaZamaniGreaterThanEqualOrderByOkumaZamaniDesc(
                 org.mockito.ArgumentMatchers.eq(19L),
                 any(OffsetDateTime.class)
         )).thenReturn(List.of(
-                okuma(19L, new BigDecimal("100")),
-                okuma(19L, new BigDecimal("85")),
-                okuma(19L, new BigDecimal("70"))
+                okuma(19L, new BigDecimal("650"), okumaZamani.minusDays(1)),
+                okuma(19L, new BigDecimal("600"), okumaZamani.minusDays(10))
         ));
         when(okumaRepository.save(any(Okuma.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         okumaService.yeniOkumaEkle(
-                request(new BigDecimal("110"), OffsetDateTime.now().minusMinutes(1)),
+                request(new BigDecimal("720"), okumaZamani),
                 "staff@example.com"
         );
 
         assertFalse(sayac.getKacakSuphesi());
         verify(sayacRepository, never()).save(any(Sayac.class));
+        verify(okumaRepository).findBySayacIdAndOkumaZamaniGreaterThanEqualOrderByOkumaZamaniDesc(
+                19L,
+                OffsetDateTime.parse("2025-08-20T00:00:00+03:00")
+        );
     }
 
     @Test
-    void topluOkumaYukleBaslikBosSatirVeGecerliOkumalariTopluKaynaklaKaydeder() {
+    void yeniOkumaEkleUcAyOncekiGunIcindekiErkenOkumayiPencereyeDahilEder() {
+        Sayac sayac = sayac(19L, "owner@example.com");
+        OffsetDateTime okumaZamani = OffsetDateTime.parse("2025-11-27T14:56:00+03:00");
+        when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
+        when(kullaniciRepository.findByEmail("staff@example.com"))
+                .thenReturn(Optional.of(kullanici("staff@example.com")));
+        when(okumaRepository.findFirstBySayacIdOrderByOkumaZamaniDesc(19L))
+                .thenReturn(Optional.of(okuma(19L, new BigDecimal("640"), okumaZamani.minusDays(1))));
+        when(okumaRepository.findBySayacIdAndOkumaZamaniGreaterThanEqualOrderByOkumaZamaniDesc(
+                org.mockito.ArgumentMatchers.eq(19L),
+                org.mockito.ArgumentMatchers.eq(OffsetDateTime.parse("2025-08-27T00:00:00+03:00"))
+        )).thenReturn(List.of(
+                okuma(19L, new BigDecimal("640"), okumaZamani.minusDays(1)),
+                okuma(19L, new BigDecimal("620"), OffsetDateTime.parse("2025-10-10T14:50:00+03:00")),
+                okuma(19L, new BigDecimal("600"), OffsetDateTime.parse("2025-08-27T14:50:00+03:00"))
+        ));
+        when(okumaRepository.save(any(Okuma.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        okumaService.yeniOkumaEkle(
+                request(new BigDecimal("710"), okumaZamani),
+                "staff@example.com"
+        );
+
+        assertTrue(sayac.getKacakSuphesi());
+        verify(sayacRepository).save(sayac);
+        verify(okumaRepository).findBySayacIdAndOkumaZamaniGreaterThanEqualOrderByOkumaZamaniDesc(
+                19L,
+                OffsetDateTime.parse("2025-08-27T00:00:00+03:00")
+        );
+    }
+
+    @Test
+    void topluOkumaYukleSayacIdFormatiniGeriyeDonukDestekler() {
         Sayac sayac = sayac(19L, "owner@example.com");
         Kullanici personel = kullanici("staff@example.com");
         List<Okuma> kaydedilenOkumalar = new ArrayList<>();
@@ -242,6 +292,89 @@ class OkumaServiceTest {
         assertEquals(List.of(new BigDecimal("100"), new BigDecimal("110")),
                 kaydedilenOkumalar.stream().map(Okuma::getDegerM3).toList());
         verify(okumaRepository, org.mockito.Mockito.times(2)).save(any(Okuma.class));
+    }
+
+    @Test
+    void topluOkumaYukleSeriNoVeNoktalivirgulAyiraciniDestekler() {
+        Sayac sayac = sayac(19L, "owner@example.com");
+        Kullanici personel = kullanici("staff@example.com");
+        List<Okuma> kaydedilenOkumalar = new ArrayList<>();
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "okumalar.csv",
+                "text/csv",
+                "sayacSeriNo;degerM3\r\nSYC-1001;125,5\r\n".getBytes(StandardCharsets.UTF_8)
+        );
+        when(sayacRepository.findBySeriNoIgnoreCase("SYC-1001")).thenReturn(Optional.of(sayac));
+        when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
+        when(kullaniciRepository.findByEmail(personel.getEmail())).thenReturn(Optional.of(personel));
+        when(okumaRepository.save(any(Okuma.class))).thenAnswer(invocation -> {
+            Okuma okuma = invocation.getArgument(0);
+            okuma.setId(1L);
+            kaydedilenOkumalar.add(okuma);
+            return okuma;
+        });
+
+        List<OkumaResponse> responses = okumaService.topluOkumaYukle(file, personel.getEmail());
+
+        assertEquals(1, responses.size());
+        assertEquals(new BigDecimal("125.5"), kaydedilenOkumalar.get(0).getDegerM3());
+        assertEquals(OkumaKaynak.TOPLU, kaydedilenOkumalar.get(0).getKaynak());
+    }
+
+    @Test
+    void topluOkumaYukleSablonFormatindaBosYeniDegerleriAtlar() {
+        Sayac sayac = sayac(19L, "owner@example.com");
+        Kullanici personel = kullanici("staff@example.com");
+        List<Okuma> kaydedilenOkumalar = new ArrayList<>();
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "goski-okuma-sablonu.csv",
+                "text/csv",
+                ("\uFEFFseriNo,aboneNo,sonOkumaM3,yeniDegerM3,okumaZamani\r\n"
+                        + "SYC-1001,AB-123,100,,\r\n"
+                        + "SYC-1001,AB-123,100,110,\r\n").getBytes(StandardCharsets.UTF_8)
+        );
+        when(sayacRepository.findBySeriNoIgnoreCase("SYC-1001")).thenReturn(Optional.of(sayac));
+        when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
+        when(kullaniciRepository.findByEmail(personel.getEmail())).thenReturn(Optional.of(personel));
+        when(okumaRepository.save(any(Okuma.class))).thenAnswer(invocation -> {
+            Okuma okuma = invocation.getArgument(0);
+            okuma.setId(1L);
+            kaydedilenOkumalar.add(okuma);
+            return okuma;
+        });
+
+        List<OkumaResponse> responses = okumaService.topluOkumaYukle(file, personel.getEmail());
+
+        assertEquals(1, responses.size());
+        assertEquals(new BigDecimal("110"), kaydedilenOkumalar.get(0).getDegerM3());
+        verify(sayacRepository, org.mockito.Mockito.times(1)).findBySeriNoIgnoreCase("SYC-1001");
+    }
+
+    @Test
+    void topluOkumaSablonuOlustururAktifSayaclariVeSonOkumalariIcerir() {
+        Sayac sayacWithReading = sayac(19L, "owner@example.com");
+        Sayac sayacWithoutReading = sayac(20L, "another-owner@example.com");
+        sayacWithoutReading.setSeriNo("SYC-2002");
+        sayacWithoutReading.getAbone().setAboneNo("AB-2002");
+        when(sayacRepository.findByDurum(SayacDurum.AKTIF))
+                .thenReturn(List.of(sayacWithReading, sayacWithoutReading));
+        when(okumaRepository.findFirstBySayacIdOrderByOkumaZamaniDesc(19L))
+                .thenReturn(Optional.of(okuma(19L, new BigDecimal("14.250"))));
+        when(okumaRepository.findFirstBySayacIdOrderByOkumaZamaniDesc(20L))
+                .thenReturn(Optional.empty());
+
+        String csv = new String(okumaService.topluOkumaSablonuOlustur(), StandardCharsets.UTF_8);
+
+        assertEquals(
+                "\uFEFFseriNo,aboneNo,sonOkumaM3,yeniDegerM3,okumaZamani\r\n"
+                        + "SN-123,AB-123,14.250,,\r\n"
+                        + "SYC-2002,AB-2002,0,,\r\n",
+                csv
+        );
+        assertTrue(csv.startsWith("\uFEFF"));
+        verify(sayacRepository).findByDurum(SayacDurum.AKTIF);
     }
 
     @Test
@@ -298,10 +431,14 @@ class OkumaServiceTest {
     }
 
     private Okuma okuma(Long sayacId, BigDecimal value) {
+        return okuma(sayacId, value, OffsetDateTime.now().minusDays(1));
+    }
+
+    private Okuma okuma(Long sayacId, BigDecimal value, OffsetDateTime okumaZamani) {
         return Okuma.builder()
                 .sayac(sayac(sayacId, "owner@example.com"))
                 .degerM3(value)
-                .okumaZamani(OffsetDateTime.now().minusDays(1))
+                .okumaZamani(okumaZamani)
                 .kaynak(OkumaKaynak.MANUEL)
                 .build();
     }

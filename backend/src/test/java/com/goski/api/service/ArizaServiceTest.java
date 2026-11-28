@@ -136,6 +136,12 @@ class ArizaServiceTest {
         assertEquals(ArizaDurum.ATANDI, response.durum());
         assertEquals(personel.getId(), response.atananPersonelId());
         assertEquals(personel.getEmail(), response.atananPersonelEmail());
+        verify(bildirimService).kullaniciyaBildirimOlustur(
+                ariza.getAbone().getKullanici(),
+                "Arıza talebiniz için ekip yönlendirildi",
+                "\"Başlık\" başlıklı arıza talebinize ekip yönlendirilmiştir.",
+                BildirimTuru.ARIZA
+        );
     }
 
     @Test

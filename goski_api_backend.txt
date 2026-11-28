@@ -1,0 +1,5007 @@
+﻿
+
+/// backend\pom.xml ///
+
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.2.0</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.goski</groupId>
+	<artifactId>goski-api</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name/>
+	<description/>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+		<java.version>21</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-redis</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>0.12.6</version>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<version>0.12.6</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<version>0.12.6</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>3.2.1</version>
+		</dependency>
+		<dependency>
+			<groupId>org.flywaydb</groupId>
+			<artifactId>flyway-database-postgresql</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<optional>true</optional>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-redis-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-flyway-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>default-compile</id>
+						<phase>compile</phase>
+						<goals>
+							<goal>compile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+					<execution>
+						<id>default-testCompile</id>
+						<phase>test-compile</phase>
+						<goals>
+							<goal>testCompile</goal>
+						</goals>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.projectlombok</groupId>
+									<artifactId>lombok</artifactId>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
+
+
+/// backend\src\main\java\com\goski\api\config\DataSeeder.java ///
+
+package com.goski.api.config;
+
+import com.goski.api.entity.Kullanici;
+import com.goski.api.entity.Tarife;
+import com.goski.api.entity.TarifeKademe;
+import com.goski.api.entity.enums.AboneTipi;
+import com.goski.api.entity.enums.Rol;
+import com.goski.api.repository.KullaniciRepository;
+import com.goski.api.repository.TarifeKademeRepository;
+import com.goski.api.repository.TarifeRepository;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+@Component
+@Profile("!test")
+@RequiredArgsConstructor
+public class DataSeeder implements CommandLineRunner {
+
+    private final KullaniciRepository kullaniciRepository;
+    private final TarifeRepository tarifeRepository;
+    private final TarifeKademeRepository tarifeKademeRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    @Override
+    public void run(String... args) {
+        seedUser("admin@goski.com", "Admin123!", Rol.ADMIN);
+        seedUser("personel@goski.com", "Personel123!", Rol.PERSONEL);
+        if (tarifeRepository.count() == 0) {
+            seedTarifeler();
+        }
+    }
+
+    private void seedUser(String email, String password, Rol rol) {
+        if (kullaniciRepository.existsByEmail(email)) {
+            return;
+        }
+
+        Kullanici kullanici = Kullanici.builder()
+                .email(email)
+                .sifreHash(passwordEncoder.encode(password))
+                .rol(rol)
+                .aktif(true)
+                .olusturmaTarihi(OffsetDateTime.now())
+                .build();
+        kullaniciRepository.save(kullanici);
+    }
+
+    private void seedTarifeler() {
+        seedTarife("Konut Tarifesi", AboneTipi.KONUT, "25.00",
+                List.of("15.00", "25.00", "40.00"));
+        seedTarife("Ticari Tarife", AboneTipi.TICARI, "50.00",
+                List.of("25.00", "40.00", "60.00"));
+        seedTarife("Sanayi Tarifesi", AboneTipi.SANAYI, "100.00",
+                List.of("35.00", "55.00", "80.00"));
+    }
+
+    private void seedTarife(String ad, AboneTipi aboneTipi, String sabitBedel, List<String> fiyatlar) {
+        Tarife tarife = tarifeRepository.save(Tarife.builder()
+                .ad(ad)
+                .aboneTipi(aboneTipi)
+                .gecerlilikBaslangic(LocalDate.now())
+                .sabitBedel(new BigDecimal(sabitBedel))
+                .build());
+
+        List<TarifeKademe> kademeler = List.of(
+                createKademe(tarife, "0", "10", fiyatlar.get(0)),
+                createKademe(tarife, "10", "20", fiyatlar.get(1)),
+                createKademe(tarife, "20", null, fiyatlar.get(2))
+        );
+        tarifeKademeRepository.saveAll(kademeler);
+    }
+
+    private TarifeKademe createKademe(Tarife tarife, String altLimitM3, String ustLimitM3, String birimFiyat) {
+        return TarifeKademe.builder()
+                .tarife(tarife)
+                .altLimitM3(new BigDecimal(altLimitM3))
+                .ustLimitM3(ustLimitM3 == null ? null : new BigDecimal(ustLimitM3))
+                .birimFiyat(new BigDecimal(birimFiyat))
+                .build();
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\config\OpenApiConfig.java ///
+
+package com.goski.api.config;
+
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class OpenApiConfig {
+
+    @Bean
+    public OpenAPI goskiOpenAPI() {
+        return new OpenAPI()
+                .info(new Info()
+                        .title("GoSKİ - Akıllı Su Sayacı ve Abone Hizmetleri API")
+                        .version("1.0.0")
+                        .description("GoSKİ abone hizmetleri ve akıllı su sayacı işlemleri için REST API."))
+                .components(new Components()
+                        .addSecuritySchemes("bearerAuth", new SecurityScheme()
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer")
+                                .bearerFormat("JWT")))
+                .addSecurityItem(new SecurityRequirement().addList("bearerAuth"));
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\config\RedisCacheConfig.java ///
+
+package com.goski.api.config;
+
+import com.goski.api.dto.response.DuyuruResponse;
+import com.goski.api.dto.response.TarifeResponse;
+import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.util.List;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.cache.RedisCacheConfiguration;
+import org.springframework.data.redis.cache.RedisCacheManager;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.serializer.GenericJacksonJsonRedisSerializer;
+import org.springframework.data.redis.serializer.JacksonJsonRedisSerializer;
+import org.springframework.data.redis.serializer.RedisSerializationContext;
+import org.springframework.data.redis.serializer.StringRedisSerializer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DefaultTyping;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
+import tools.jackson.databind.module.SimpleModule;
+
+@Configuration
+@EnableCaching
+public class RedisCacheConfig {
+
+    @Bean
+    public CacheManager cacheManager(RedisConnectionFactory redisConnectionFactory) {
+        var typeValidator = BasicPolymorphicTypeValidator.builder()
+                .allowIfSubType("java.util.")
+                .allowIfSubType("java.time.")
+                .allowIfSubType("com.goski.api.dto.response.")
+                .allowIfSubType("com.goski.api.entity.enums.")
+                .build();
+        SimpleModule offsetDateTimeModule = new SimpleModule()
+                .addSerializer(OffsetDateTime.class, new OffsetDateTimeSerializer())
+                .addDeserializer(OffsetDateTime.class, new OffsetDateTimeDeserializer());
+        ObjectMapper objectMapperWithJavaTime = JsonMapper.builder()
+                .addModule(offsetDateTimeModule)
+                .build();
+        ObjectMapper genericObjectMapper = JsonMapper.builder()
+                .addModule(offsetDateTimeModule)
+                .activateDefaultTyping(typeValidator, DefaultTyping.NON_FINAL_AND_RECORDS)
+                .build();
+        var valueSerializer = new GenericJacksonJsonRedisSerializer(genericObjectMapper);
+        RedisCacheConfiguration cacheConfiguration = RedisCacheConfiguration.defaultCacheConfig()
+                .entryTtl(Duration.ofMinutes(10))
+                .disableCachingNullValues()
+                .serializeKeysWith(RedisSerializationContext.SerializationPair
+                        .fromSerializer(new StringRedisSerializer()))
+                .serializeValuesWith(RedisSerializationContext.SerializationPair
+                        .fromSerializer(valueSerializer));
+
+        return RedisCacheManager.builder(redisConnectionFactory)
+                .cacheDefaults(cacheConfiguration)
+                .withCacheConfiguration(
+                        "duyurular",
+                        cacheConfiguration.serializeValuesWith(RedisSerializationContext.SerializationPair
+                                .fromSerializer(jsonSerializer(objectMapperWithJavaTime, DuyuruResponse.class)))
+                )
+                .withCacheConfiguration(
+                        "tarifeler",
+                        cacheConfiguration.serializeValuesWith(RedisSerializationContext.SerializationPair
+                                .fromSerializer(jsonSerializer(objectMapperWithJavaTime, TarifeResponse.class)))
+                )
+                .build();
+    }
+
+    private <T> JacksonJsonRedisSerializer<List<T>> jsonSerializer(
+            ObjectMapper objectMapper,
+            Class<T> responseType
+    ) {
+        return new JacksonJsonRedisSerializer<>(
+                objectMapper,
+                objectMapper.getTypeFactory().constructCollectionType(List.class, responseType)
+        );
+    }
+
+    private static class OffsetDateTimeSerializer extends ValueSerializer<OffsetDateTime> {
+
+        @Override
+        public void serialize(
+                OffsetDateTime value,
+                JsonGenerator generator,
+                SerializationContext context
+        ) throws JacksonException {
+            generator.writeString(value.toString());
+        }
+    }
+
+    private static class OffsetDateTimeDeserializer extends ValueDeserializer<OffsetDateTime> {
+
+        @Override
+        public OffsetDateTime deserialize(
+                JsonParser parser,
+                DeserializationContext context
+        ) throws JacksonException {
+            return OffsetDateTime.parse(parser.getString());
+        }
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\controller\AboneController.java ///
+
+package com.goski.api.controller;
+
+import com.goski.api.dto.request.AboneCreateRequest;
+import com.goski.api.dto.request.AboneUpdateRequest;
+import com.goski.api.dto.response.AboneResponse;
+import com.goski.api.service.AboneService;
+import jakarta.validation.Valid;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/aboneler")
+@RequiredArgsConstructor
+public class AboneController {
+
+    private final AboneService aboneService;
+
+    @GetMapping("/me")
+    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
+    public ResponseEntity<List<AboneResponse>> getMyAboneler(Authentication authentication) {
+        return ResponseEntity.ok(aboneService.getMyAboneler(authentication.getName()));
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('PERSONEL', 'ADMIN')")
+    public ResponseEntity<List<AboneResponse>> getAll() {
+        return ResponseEntity.ok(aboneService.getAll());
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('PERSONEL', 'ADMIN')")
+    public ResponseEntity<AboneResponse> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(aboneService.getById(id));
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAnyRole('PERSONEL', 'ADMIN')")
+    public ResponseEntity<AboneResponse> create(@Valid @RequestBody AboneCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(aboneService.create(request));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('PERSONEL', 'ADMIN')")
+    public ResponseEntity<AboneResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody AboneUpdateRequest request
+    ) {
+        return ResponseEntity.ok(aboneService.update(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        aboneService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\controller\ArizaController.java ///
+
+package com.goski.api.controller;
+
+import com.goski.api.dto.request.ArizaCreateRequest;
+import com.goski.api.dto.response.ArizaResponse;
+import com.goski.api.service.ArizaService;
+import com.goski.api.service.RateLimitService;
+import jakarta.validation.Valid;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/arizalar")
+@RequiredArgsConstructor
+public class ArizaController {
+
+    private final ArizaService arizaService;
+    private final RateLimitService rateLimitService;
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL', 'ABONE')")
+    public ResponseEntity<List<ArizaResponse>> kullaniciArizalariniGetir(
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(arizaService.kullaniciArizalariniGetir(authentication.getName()));
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL', 'ABONE')")
+    public ResponseEntity<ArizaResponse> arizaGetir(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(arizaService.arizaGetirYetkili(id, authentication.getName()));
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL', 'ABONE')")
+    public ResponseEntity<ArizaResponse> arizaOlustur(
+            @Valid @RequestBody ArizaCreateRequest request,
+            Authentication authentication
+    ) {
+        String email = authentication.getName();
+        rateLimitService.checkArizaRateLimit(email);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(arizaService.arizaOlustur(request, email));
+    }
+
+    @PatchMapping("/{id}/ata")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<ArizaResponse> personelAta(
+            @PathVariable Long id,
+            @RequestParam(required = false) Long personelId,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(
+                arizaService.personelAta(id, personelId, authentication.getName())
+        );
+    }
+
+    @PatchMapping("/{id}/coz")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<ArizaResponse> arizaCoz(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(arizaService.arizaCoz(id, authentication.getName()));
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\controller\AuthController.java ///
+
+package com.goski.api.controller;
+
+import com.goski.api.dto.request.LoginRequest;
+import com.goski.api.dto.request.RegisterRequest;
+import com.goski.api.dto.response.AuthResponse;
+import com.goski.api.dto.response.UserInfoResponse;
+import com.goski.api.service.AuthService;
+import com.goski.api.service.RateLimitService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final AuthService authService;
+    private final RateLimitService rateLimitService;
+
+    @PostMapping("/register")
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+        rateLimitService.checkLoginRateLimit(request.email());
+        return ResponseEntity.ok(authService.login(request));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserInfoResponse> getCurrentUser(Authentication authentication) {
+        return ResponseEntity.ok(authService.getCurrentUser(authentication.getName()));
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\controller\BildirimController.java ///
+
+package com.goski.api.controller;
+
+import com.goski.api.dto.request.BildirimCreateRequest;
+import com.goski.api.dto.response.BildirimResponse;
+import com.goski.api.dto.response.OkunmamisBildirimSayisiResponse;
+import com.goski.api.service.BildirimService;
+import jakarta.validation.Valid;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/bildirimler")
+@RequiredArgsConstructor
+public class BildirimController {
+
+    private final BildirimService bildirimService;
+
+    @GetMapping("/benimkiler")
+    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
+    public ResponseEntity<List<BildirimResponse>> benimBildirimlerim(Authentication authentication) {
+        return ResponseEntity.ok(bildirimService.benimBildirimlerim(authentication.getName()));
+    }
+
+    @GetMapping("/okunmamis-sayisi")
+    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
+    public ResponseEntity<OkunmamisBildirimSayisiResponse> okunmamisSayisi(Authentication authentication) {
+        return ResponseEntity.ok(bildirimService.okunmamisSayisi(authentication.getName()));
+    }
+
+    @PatchMapping("/{id}/okundu")
+    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
+    public ResponseEntity<BildirimResponse> okunduIsaretle(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(bildirimService.okunduIsaretle(id, authentication.getName()));
+    }
+
+    @PatchMapping("/tumunu-oku")
+    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
+    public ResponseEntity<Void> tumunuOkunduIsaretle(Authentication authentication) {
+        bildirimService.tumunuOkunduIsaretle(authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<List<BildirimResponse>> bildirimGonder(
+            @Valid @RequestBody BildirimCreateRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(bildirimService.bildirimGonder(request));
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\controller\DashboardController.java ///
+
+package com.goski.api.controller;
+
+import com.goski.api.dto.response.DashboardResponse;
+import com.goski.api.service.DashboardService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/dashboard")
+@RequiredArgsConstructor
+public class DashboardController {
+
+    private final DashboardService dashboardService;
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<DashboardResponse> dashboardGetir() {
+        return ResponseEntity.ok(dashboardService.dashboardGetir());
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\controller\DuyuruController.java ///
+
+package com.goski.api.controller;
+
+import com.goski.api.dto.request.DuyuruCreateRequest;
+import com.goski.api.dto.request.DuyuruUpdateRequest;
+import com.goski.api.dto.response.DuyuruResponse;
+import com.goski.api.service.DuyuruService;
+import jakarta.validation.Valid;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/duyurular")
+@RequiredArgsConstructor
+public class DuyuruController {
+
+    private final DuyuruService duyuruService;
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
+    public ResponseEntity<List<DuyuruResponse>> aktifDuyurulariGetir() {
+        return ResponseEntity.ok(duyuruService.aktifDuyurulariGetir());
+    }
+
+    @GetMapping("/tumu")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<List<DuyuruResponse>> tumDuyurulariGetir() {
+        return ResponseEntity.ok(duyuruService.tumDuyurulariGetir());
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
+    public ResponseEntity<DuyuruResponse> duyuruGetir(@PathVariable Long id) {
+        return ResponseEntity.ok(duyuruService.duyuruGetir(id));
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<DuyuruResponse> duyuruOlustur(
+            @Valid @RequestBody DuyuruCreateRequest request,
+            Authentication authentication
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(duyuruService.duyuruOlustur(request, authentication.getName()));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<DuyuruResponse> duyuruGuncelle(
+            @PathVariable Long id,
+            @Valid @RequestBody DuyuruUpdateRequest request
+    ) {
+        return ResponseEntity.ok(duyuruService.duyuruGuncelle(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<Void> duyuruSil(@PathVariable Long id) {
+        duyuruService.duyuruSil(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\controller\FaturaController.java ///
+
+package com.goski.api.controller;
+
+import com.goski.api.dto.response.FaturaResponse;
+import com.goski.api.dto.response.FaturaUretimResponse;
+import com.goski.api.dto.response.OdemeResponse;
+import com.goski.api.service.FaturaService;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/faturalar")
+@RequiredArgsConstructor
+public class FaturaController {
+
+    private final FaturaService faturaService;
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL', 'ABONE')")
+    public ResponseEntity<List<FaturaResponse>> kullaniciFaturalariniGetir(
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(faturaService.kullaniciFaturalariniGetir(authentication.getName()));
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL', 'ABONE')")
+    public ResponseEntity<FaturaResponse> faturaGetir(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(faturaService.faturaGetirYetkili(id, authentication.getName()));
+    }
+
+    @PostMapping("/olustur/{sayacId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<FaturaResponse> sayacIcinFaturaOlustur(@PathVariable Long sayacId) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(faturaService.sayacIcinFaturaOlustur(sayacId));
+    }
+
+    @PostMapping("/toplu-uret")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<FaturaUretimResponse> tumAktifSayaclarIcinFaturaUret() {
+        return ResponseEntity.ok(
+                new FaturaUretimResponse(faturaService.tumAktifSayaclarIcinFaturaUret())
+        );
+    }
+
+    @PostMapping("/{id}/ode")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL', 'ABONE')")
+    public ResponseEntity<OdemeResponse> faturaOde(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(faturaService.faturaOde(id, authentication.getName()));
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\controller\OkumaController.java ///
+
+package com.goski.api.controller;
+
+import com.goski.api.dto.request.OkumaCreateRequest;
+import com.goski.api.dto.response.OkumaResponse;
+import com.goski.api.service.OkumaService;
+import jakarta.validation.Valid;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+@RestController
+@RequestMapping("/api/okumalar")
+@RequiredArgsConstructor
+public class OkumaController {
+
+    private final OkumaService okumaService;
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<List<OkumaResponse>> getAll() {
+        return ResponseEntity.ok(okumaService.getAll());
+    }
+
+    @GetMapping("/sayac/{sayacId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL', 'ABONE')")
+    public ResponseEntity<List<OkumaResponse>> getBySayacId(
+            @PathVariable Long sayacId,
+            Authentication authentication
+    ) {
+        boolean isStaff = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_PERSONEL")
+                        || authority.getAuthority().equals("ROLE_ADMIN"));
+        return ResponseEntity.ok(
+                okumaService.getBySayacId(sayacId, authentication.getName(), isStaff)
+        );
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<OkumaResponse> yeniOkumaEkle(
+            @Valid @RequestBody OkumaCreateRequest request,
+            Authentication authentication
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(okumaService.yeniOkumaEkle(request, authentication.getName()));
+    }
+
+    @PostMapping(value = "/toplu", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN', 'PERSONEL')")
+    public ResponseEntity<List<OkumaResponse>> topluOkumaYukle(
+            @RequestParam("file") MultipartFile file,
+            Authentication authentication
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(okumaService.topluOkumaYukle(file, authentication.getName()));
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\controller\SayacController.java ///
+
+package com.goski.api.controller;
+
+import com.goski.api.dto.request.SayacCreateRequest;
+import com.goski.api.dto.request.SayacUpdateRequest;
+import com.goski.api.dto.response.SayacResponse;
+import com.goski.api.service.SayacService;
+import jakarta.validation.Valid;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/sayaclar")
+@RequiredArgsConstructor
+public class SayacController {
+
+    private final SayacService sayacService;
+
+    @GetMapping("/me")
+    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
+    public ResponseEntity<List<SayacResponse>> getMySayaclar(Authentication authentication) {
+        return ResponseEntity.ok(sayacService.getMySayaclar(authentication.getName()));
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('PERSONEL', 'ADMIN')")
+    public ResponseEntity<List<SayacResponse>> getAll() {
+        return ResponseEntity.ok(sayacService.getAll());
+    }
+
+    @GetMapping("/abone/{aboneId}")
+    @PreAuthorize("hasAnyRole('PERSONEL', 'ADMIN')")
+    public ResponseEntity<List<SayacResponse>> getByAboneId(@PathVariable Long aboneId) {
+        return ResponseEntity.ok(sayacService.getByAboneId(aboneId));
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
+    public ResponseEntity<SayacResponse> getById(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        boolean isStaff = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_PERSONEL")
+                        || authority.getAuthority().equals("ROLE_ADMIN"));
+        return ResponseEntity.ok(sayacService.getById(id, authentication.getName(), isStaff));
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAnyRole('PERSONEL', 'ADMIN')")
+    public ResponseEntity<SayacResponse> create(@Valid @RequestBody SayacCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(sayacService.create(request));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('PERSONEL', 'ADMIN')")
+    public ResponseEntity<SayacResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody SayacUpdateRequest request
+    ) {
+        return ResponseEntity.ok(sayacService.update(id, request));
+    }
+
+    @PatchMapping("/{id}/kacak-temizle")
+    @PreAuthorize("hasAnyRole('PERSONEL', 'ADMIN')")
+    public ResponseEntity<SayacResponse> kacakSuphesiTemizle(@PathVariable Long id) {
+        return ResponseEntity.ok(sayacService.kacakSuphesiTemizle(id));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        sayacService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\controller\TarifeController.java ///
+
+package com.goski.api.controller;
+
+import com.goski.api.dto.request.TarifeCreateRequest;
+import com.goski.api.dto.request.TarifeKademeRequest;
+import com.goski.api.dto.response.TarifeKademeResponse;
+import com.goski.api.dto.response.TarifeResponse;
+import com.goski.api.service.TarifeService;
+import jakarta.validation.Valid;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/tarifeler")
+@RequiredArgsConstructor
+public class TarifeController {
+
+    private final TarifeService tarifeService;
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
+    public ResponseEntity<List<TarifeResponse>> getAll() {
+        return ResponseEntity.ok(tarifeService.getAll());
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ABONE', 'PERSONEL', 'ADMIN')")
+    public ResponseEntity<TarifeResponse> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(tarifeService.getById(id));
+    }
+
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<TarifeResponse> create(@Valid @RequestBody TarifeCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(tarifeService.create(request));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<TarifeResponse> update(
+            @PathVariable Long id,
+            @Valid @RequestBody TarifeCreateRequest request
+    ) {
+        return ResponseEntity.ok(tarifeService.update(id, request));
+    }
+
+    @PostMapping("/{id}/kademeler")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<TarifeKademeResponse> addKademe(
+            @PathVariable Long id,
+            @Valid @RequestBody TarifeKademeRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(tarifeService.addKademe(id, request));
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\request\AboneCreateRequest.java ///
+
+package com.goski.api.dto.request;
+
+import com.goski.api.entity.enums.AboneTipi;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+public record AboneCreateRequest(
+        @NotNull Long kullaniciId,
+        @NotBlank @Size(max = 50) String aboneNo,
+        @NotBlank @Size(max = 255) String adSoyad,
+        @NotBlank @Pattern(regexp = "\\d{11}") String tcNo,
+        @NotBlank @Size(max = 30) String telefon,
+        @NotBlank String adres,
+        @NotNull AboneTipi aboneTipi
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\request\AboneUpdateRequest.java ///
+
+package com.goski.api.dto.request;
+
+import com.goski.api.entity.enums.AboneTipi;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+public record AboneUpdateRequest(
+        @NotNull Long kullaniciId,
+        @NotBlank @Size(max = 50) String aboneNo,
+        @NotBlank @Size(max = 255) String adSoyad,
+        @NotBlank @Pattern(regexp = "\\d{11}") String tcNo,
+        @NotBlank @Size(max = 30) String telefon,
+        @NotBlank String adres,
+        @NotNull AboneTipi aboneTipi
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\request\ArizaCreateRequest.java ///
+
+package com.goski.api.dto.request;
+
+import com.goski.api.entity.enums.ArizaKategori;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+
+public record ArizaCreateRequest(
+        @NotNull @Positive Long aboneId,
+        @NotBlank @Size(max = 255) String baslik,
+        @NotBlank @Size(max = 5000) String aciklama,
+        @NotNull ArizaKategori kategori
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\request\BildirimCreateRequest.java ///
+
+package com.goski.api.dto.request;
+
+import com.goski.api.entity.enums.BildirimTuru;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+public record BildirimCreateRequest(
+        Long kullaniciId,
+        @NotBlank @Size(max = 200) String baslik,
+        @NotBlank String mesaj,
+        @NotNull BildirimTuru tur
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\request\DuyuruCreateRequest.java ///
+
+package com.goski.api.dto.request;
+
+import com.goski.api.entity.enums.DuyuruTuru;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import java.time.OffsetDateTime;
+
+public record DuyuruCreateRequest(
+        @NotBlank String baslik,
+        @NotBlank String icerik,
+        @NotNull DuyuruTuru tur,
+        @NotNull OffsetDateTime baslangicZamani,
+        OffsetDateTime bitisZamani,
+        @NotNull Boolean yayinda
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\request\DuyuruUpdateRequest.java ///
+
+package com.goski.api.dto.request;
+
+import com.goski.api.entity.enums.DuyuruTuru;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import java.time.OffsetDateTime;
+
+public record DuyuruUpdateRequest(
+        @NotBlank String baslik,
+        @NotBlank String icerik,
+        @NotNull DuyuruTuru tur,
+        @NotNull OffsetDateTime baslangicZamani,
+        OffsetDateTime bitisZamani,
+        @NotNull Boolean yayinda
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\request\LoginRequest.java ///
+
+package com.goski.api.dto.request;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
+public record LoginRequest(
+        @NotBlank @Email String email,
+        @NotBlank String sifre
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\request\OkumaCreateRequest.java ///
+
+package com.goski.api.dto.request;
+
+import com.goski.api.entity.enums.OkumaKaynak;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotNull;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+
+public record OkumaCreateRequest(
+        @NotNull(message = "Sayaç kimliği zorunludur.")
+        Long sayacId,
+        @NotNull(message = "Okuma değeri zorunludur.")
+        @DecimalMin(value = "0.0", message = "Okuma değeri sıfır veya daha büyük olmalıdır.")
+        BigDecimal degerM3,
+        OffsetDateTime okumaZamani,
+        @NotNull(message = "Okuma kaynağı zorunludur.")
+        OkumaKaynak kaynak
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\request\RegisterRequest.java ///
+
+package com.goski.api.dto.request;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record RegisterRequest(
+        @NotBlank @Email String email,
+        @NotBlank @Size(min = 6, max = 100) String sifre
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\request\SayacCreateRequest.java ///
+
+package com.goski.api.dto.request;
+
+import com.goski.api.entity.enums.SayacDurum;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
+
+public record SayacCreateRequest(
+        @NotNull Long aboneId,
+        @NotBlank @Size(max = 100) String seriNo,
+        @NotBlank String konum,
+        @NotNull LocalDate kurulumTarihi,
+        @NotNull SayacDurum durum
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\request\SayacUpdateRequest.java ///
+
+package com.goski.api.dto.request;
+
+import com.goski.api.entity.enums.SayacDurum;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
+
+public record SayacUpdateRequest(
+        @NotBlank @Size(max = 100) String seriNo,
+        @NotBlank String konum,
+        @NotNull LocalDate kurulumTarihi,
+        @NotNull SayacDurum durum
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\request\TarifeCreateRequest.java ///
+
+package com.goski.api.dto.request;
+
+import com.goski.api.entity.enums.AboneTipi;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+public record TarifeCreateRequest(
+        @NotBlank @Size(max = 150) String ad,
+        @NotNull AboneTipi aboneTipi,
+        @NotNull LocalDate gecerlilikBaslangic,
+        LocalDate gecerlilikBitis,
+        @NotNull @PositiveOrZero @Digits(integer = 10, fraction = 2) BigDecimal sabitBedel
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\request\TarifeKademeRequest.java ///
+
+package com.goski.api.dto.request;
+
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import java.math.BigDecimal;
+
+public record TarifeKademeRequest(
+        @NotNull @PositiveOrZero @Digits(integer = 11, fraction = 3) BigDecimal altLimitM3,
+        @PositiveOrZero @Digits(integer = 11, fraction = 3) BigDecimal ustLimitM3,
+        @NotNull @PositiveOrZero @Digits(integer = 8, fraction = 4) BigDecimal birimFiyat
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\AboneResponse.java ///
+
+package com.goski.api.dto.response;
+
+import com.goski.api.entity.enums.AboneTipi;
+
+public record AboneResponse(
+        Long id,
+        Long kullaniciId,
+        String kullaniciEmail,
+        String aboneNo,
+        String adSoyad,
+        String tcNo,
+        String telefon,
+        String adres,
+        AboneTipi aboneTipi
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\ArizaResponse.java ///
+
+package com.goski.api.dto.response;
+
+import com.goski.api.entity.enums.ArizaDurum;
+import com.goski.api.entity.enums.ArizaKategori;
+import java.time.OffsetDateTime;
+
+public record ArizaResponse(
+        Long id,
+        Long aboneId,
+        String aboneNo,
+        String aboneAdSoyad,
+        Long atananPersonelId,
+        String atananPersonelEmail,
+        String baslik,
+        String aciklama,
+        ArizaKategori kategori,
+        ArizaDurum durum,
+        OffsetDateTime olusturmaZamani,
+        OffsetDateTime cozumZamani
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\AuthResponse.java ///
+
+package com.goski.api.dto.response;
+
+import com.goski.api.entity.enums.Rol;
+
+public record AuthResponse(
+        String token,
+        String tokenType,
+        Long userId,
+        String email,
+        Rol rol
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\BildirimResponse.java ///
+
+package com.goski.api.dto.response;
+
+import com.goski.api.entity.enums.BildirimTuru;
+import java.time.OffsetDateTime;
+
+public record BildirimResponse(
+        Long id,
+        Long kullaniciId,
+        String baslik,
+        String mesaj,
+        BildirimTuru tur,
+        Boolean okundu,
+        OffsetDateTime olusturmaZamani,
+        OffsetDateTime okunmaZamani
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\DashboardResponse.java ///
+
+package com.goski.api.dto.response;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+public record DashboardResponse(
+        BigDecimal gunlukToplamTuketimM3,
+        long acikArizaSayisi,
+        long toplamAboneSayisi,
+        long aktifSayacSayisi,
+        int kacakSupheliSayacSayisi,
+        List<SayacResponse> kacakSupheliSayaclar
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\DuyuruResponse.java ///
+
+package com.goski.api.dto.response;
+
+import com.goski.api.entity.enums.DuyuruTuru;
+import java.time.OffsetDateTime;
+
+public record DuyuruResponse(
+        Long id,
+        String baslik,
+        String icerik,
+        DuyuruTuru tur,
+        OffsetDateTime baslangicZamani,
+        OffsetDateTime bitisZamani,
+        Boolean yayinda,
+        String yayinlayanEmail
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\ErrorResponse.java ///
+
+package com.goski.api.dto.response;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import java.time.OffsetDateTime;
+import java.util.Map;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record ErrorResponse(
+        OffsetDateTime timestamp,
+        int status,
+        String error,
+        String message,
+        String path,
+        Map<String, String> fieldErrors
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\FaturaResponse.java ///
+
+package com.goski.api.dto.response;
+
+import com.goski.api.entity.enums.FaturaDurum;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+public record FaturaResponse(
+        Long id,
+        Long aboneId,
+        String aboneNo,
+        Long sayacId,
+        String sayacSeriNo,
+        Long tarifeId,
+        String tarifeAdi,
+        LocalDate donemBaslangic,
+        LocalDate donemBitis,
+        BigDecimal tuketimM3,
+        BigDecimal tutar,
+        LocalDate sonOdemeTarihi,
+        FaturaDurum durum,
+        List<OdemeResponse> odemeler
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\FaturaUretimResponse.java ///
+
+package com.goski.api.dto.response;
+
+public record FaturaUretimResponse(int uretilenFaturaSayisi) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\OdemeResponse.java ///
+
+package com.goski.api.dto.response;
+
+import com.goski.api.entity.enums.OdemeYontem;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+
+public record OdemeResponse(
+        Long id,
+        Long faturaId,
+        BigDecimal tutar,
+        OffsetDateTime odemeZamani,
+        OdemeYontem yontem,
+        String referansNo
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\OkumaResponse.java ///
+
+package com.goski.api.dto.response;
+
+import com.goski.api.entity.enums.OkumaKaynak;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+
+public record OkumaResponse(
+        Long id,
+        Long sayacId,
+        String sayacSeriNo,
+        BigDecimal degerM3,
+        OffsetDateTime okumaZamani,
+        OkumaKaynak kaynak,
+        String okuyanPersonelEmail,
+        Boolean sayacKacakSuphesi
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\OkunmamisBildirimSayisiResponse.java ///
+
+package com.goski.api.dto.response;
+
+public record OkunmamisBildirimSayisiResponse(long okunmamisSayisi) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\SayacResponse.java ///
+
+package com.goski.api.dto.response;
+
+import com.goski.api.entity.enums.SayacDurum;
+import java.time.LocalDate;
+
+public record SayacResponse(
+        Long id,
+        Long aboneId,
+        String aboneNo,
+        String aboneAdSoyad,
+        String seriNo,
+        String konum,
+        LocalDate kurulumTarihi,
+        SayacDurum durum,
+        Boolean kacakSuphesi
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\TarifeKademeResponse.java ///
+
+package com.goski.api.dto.response;
+
+import java.math.BigDecimal;
+
+public record TarifeKademeResponse(
+        Long id,
+        BigDecimal altLimitM3,
+        BigDecimal ustLimitM3,
+        BigDecimal birimFiyat
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\TarifeResponse.java ///
+
+package com.goski.api.dto.response;
+
+import com.goski.api.entity.enums.AboneTipi;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+public record TarifeResponse(
+        Long id,
+        String ad,
+        AboneTipi aboneTipi,
+        LocalDate gecerlilikBaslangic,
+        LocalDate gecerlilikBitis,
+        BigDecimal sabitBedel,
+        List<TarifeKademeResponse> kademeler
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\dto\response\UserInfoResponse.java ///
+
+package com.goski.api.dto.response;
+
+import com.goski.api.entity.enums.Rol;
+import java.time.OffsetDateTime;
+
+public record UserInfoResponse(
+        Long id,
+        String email,
+        Rol rol,
+        Boolean aktif,
+        OffsetDateTime olusturmaTarihi
+) {
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\enums\AboneTipi.java ///
+
+package com.goski.api.entity.enums;
+
+public enum AboneTipi {
+    KONUT,
+    TICARI,
+    SANAYI
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\enums\ArizaDurum.java ///
+
+package com.goski.api.entity.enums;
+
+public enum ArizaDurum {
+    ACIK,
+    ATANDI,
+    COZULDU
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\enums\ArizaKategori.java ///
+
+package com.goski.api.entity.enums;
+
+public enum ArizaKategori {
+    KESINTI,
+    KACAK,
+    DUSUK_BASINC,
+    SAYAC,
+    DIGER
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\enums\BildirimTuru.java ///
+
+package com.goski.api.entity.enums;
+
+public enum BildirimTuru {
+    FATURA,
+    ARIZA,
+    DUYURU,
+    GENEL
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\enums\DuyuruTuru.java ///
+
+package com.goski.api.entity.enums;
+
+public enum DuyuruTuru {
+    KESINTI,
+    BAKIM,
+    GENEL
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\enums\FaturaDurum.java ///
+
+package com.goski.api.entity.enums;
+
+public enum FaturaDurum {
+    BEKLIYOR,
+    ODENDI,
+    GECIKMIS
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\enums\OdemeYontem.java ///
+
+package com.goski.api.entity.enums;
+
+public enum OdemeYontem {
+    SIMULASYON,
+    KART,
+    HAVALE
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\enums\OkumaKaynak.java ///
+
+package com.goski.api.entity.enums;
+
+public enum OkumaKaynak {
+    MANUEL,
+    TOPLU,
+    SIMULATOR
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\enums\Rol.java ///
+
+package com.goski.api.entity.enums;
+
+public enum Rol {
+    ABONE,
+    PERSONEL,
+    ADMIN
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\enums\SayacDurum.java ///
+
+package com.goski.api.entity.enums;
+
+public enum SayacDurum {
+    AKTIF,
+    PASIF,
+    ARIZALI
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\Abone.java ///
+
+package com.goski.api.entity;
+
+import com.goski.api.entity.enums.AboneTipi;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "abone")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Abone {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "kullanici_id", nullable = false)
+    private Kullanici kullanici;
+
+    @Column(name = "abone_no", nullable = false, unique = true, length = 50)
+    private String aboneNo;
+
+    @Column(name = "ad_soyad", nullable = false, length = 255)
+    private String adSoyad;
+
+    @Column(name = "tc_no", nullable = false, length = 11)
+    private String tcNo;
+
+    @Column(name = "telefon", nullable = false, length = 30)
+    private String telefon;
+
+    @Column(name = "adres", nullable = false, columnDefinition = "text")
+    private String adres;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "abone_tipi", nullable = false, length = 20)
+    private AboneTipi aboneTipi;
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\Ariza.java ///
+
+package com.goski.api.entity;
+
+import com.goski.api.entity.enums.ArizaDurum;
+import com.goski.api.entity.enums.ArizaKategori;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.OffsetDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "ariza")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Ariza {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "abone_id", nullable = false)
+    private Abone abone;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "atanan_personel_id")
+    private Kullanici atananPersonel;
+
+    @Column(name = "baslik", nullable = false, length = 255)
+    private String baslik;
+
+    @Column(name = "aciklama", nullable = false, columnDefinition = "text")
+    private String aciklama;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "kategori", nullable = false, length = 30)
+    private ArizaKategori kategori;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "durum", nullable = false, length = 20)
+    private ArizaDurum durum;
+
+    @Column(name = "olusturma_zamani", nullable = false, insertable = false, updatable = false)
+    private OffsetDateTime olusturmaZamani;
+
+    @Column(name = "cozum_zamani")
+    private OffsetDateTime cozumZamani;
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\Bildirim.java ///
+
+package com.goski.api.entity;
+
+import com.goski.api.entity.enums.BildirimTuru;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.OffsetDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "bildirim")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Bildirim {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "kullanici_id", nullable = false)
+    private Kullanici kullanici;
+
+    @Column(name = "baslik", nullable = false, length = 200)
+    private String baslik;
+
+    @Column(name = "mesaj", nullable = false, columnDefinition = "text")
+    private String mesaj;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tur", nullable = false, length = 30)
+    private BildirimTuru tur;
+
+    @Builder.Default
+    @Column(name = "okundu", nullable = false)
+    private Boolean okundu = false;
+
+    @Column(name = "olusturma_zamani", nullable = false)
+    private OffsetDateTime olusturmaZamani;
+
+    @Column(name = "okunma_zamani")
+    private OffsetDateTime okunmaZamani;
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\Duyuru.java ///
+
+package com.goski.api.entity;
+
+import com.goski.api.entity.enums.DuyuruTuru;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.OffsetDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "duyuru")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Duyuru {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "yayinlayan_id", nullable = false)
+    private Kullanici yayinlayan;
+
+    @Column(name = "baslik", nullable = false, length = 255)
+    private String baslik;
+
+    @Column(name = "icerik", nullable = false, columnDefinition = "text")
+    private String icerik;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tur", nullable = false, length = 20)
+    private DuyuruTuru tur;
+
+    @Column(name = "baslangic_zamani", nullable = false)
+    private OffsetDateTime baslangicZamani;
+
+    @Column(name = "bitis_zamani")
+    private OffsetDateTime bitisZamani;
+
+    @Builder.Default
+    @Column(name = "yayinda", nullable = false)
+    private Boolean yayinda = true;
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\Fatura.java ///
+
+package com.goski.api.entity;
+
+import com.goski.api.entity.enums.FaturaDurum;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "fatura")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Fatura {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "abone_id", nullable = false)
+    private Abone abone;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sayac_id", nullable = false)
+    private Sayac sayac;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tarife_id", nullable = false)
+    private Tarife tarife;
+
+    @Column(name = "donem_baslangic", nullable = false)
+    private LocalDate donemBaslangic;
+
+    @Column(name = "donem_bitis", nullable = false)
+    private LocalDate donemBitis;
+
+    @Column(name = "tuketim_m3", nullable = false, precision = 14, scale = 3)
+    private BigDecimal tuketimM3;
+
+    @Column(name = "tutar", nullable = false, precision = 12, scale = 2)
+    private BigDecimal tutar;
+
+    @Column(name = "son_odeme_tarihi", nullable = false)
+    private LocalDate sonOdemeTarihi;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "durum", nullable = false, length = 20)
+    private FaturaDurum durum;
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\Kullanici.java ///
+
+package com.goski.api.entity;
+
+import com.goski.api.entity.enums.Rol;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.OffsetDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "kullanici")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Kullanici {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "email", nullable = false, unique = true, length = 255)
+    private String email;
+
+    @Column(name = "sifre_hash", nullable = false, length = 255)
+    private String sifreHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "rol", nullable = false, length = 20)
+    private Rol rol;
+
+    @Builder.Default
+    @Column(name = "aktif", nullable = false)
+    private Boolean aktif = true;
+
+    @Column(name = "olusturma_tarihi", nullable = false, updatable = false)
+    private OffsetDateTime olusturmaTarihi;
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\Odeme.java ///
+
+package com.goski.api.entity;
+
+import com.goski.api.entity.enums.OdemeYontem;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "odeme")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Odeme {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fatura_id", nullable = false)
+    private Fatura fatura;
+
+    @Column(name = "tutar", nullable = false, precision = 12, scale = 2)
+    private BigDecimal tutar;
+
+    @Column(name = "odeme_zamani", nullable = false)
+    private OffsetDateTime odemeZamani;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "yontem", nullable = false, length = 20)
+    private OdemeYontem yontem;
+
+    @Column(name = "referans_no", nullable = false, unique = true, length = 100)
+    private String referansNo;
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\Okuma.java ///
+
+package com.goski.api.entity;
+
+import com.goski.api.entity.enums.OkumaKaynak;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(
+        name = "okuma",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uq_okuma_sayac_zamani",
+                columnNames = {"sayac_id", "okuma_zamani"}))
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Okuma {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "sayac_id", nullable = false)
+    private Sayac sayac;
+
+    @Column(name = "deger_m3", nullable = false, precision = 14, scale = 3)
+    private BigDecimal degerM3;
+
+    @Column(name = "okuma_zamani", nullable = false)
+    private OffsetDateTime okumaZamani;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "kaynak", nullable = false, length = 20)
+    private OkumaKaynak kaynak;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "okuyan_personel_id")
+    private Kullanici okuyanPersonel;
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\Sayac.java ///
+
+package com.goski.api.entity;
+
+import com.goski.api.entity.enums.SayacDurum;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.LocalDate;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "sayac")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Sayac {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "abone_id", nullable = false)
+    private Abone abone;
+
+    @Column(name = "seri_no", nullable = false, unique = true, length = 100)
+    private String seriNo;
+
+    @Column(name = "konum", nullable = false, columnDefinition = "text")
+    private String konum;
+
+    @Column(name = "kurulum_tarihi", nullable = false)
+    private LocalDate kurulumTarihi;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "durum", nullable = false, length = 20)
+    private SayacDurum durum;
+
+    @Builder.Default
+    @Column(name = "kacak_suphesi", nullable = false)
+    private Boolean kacakSuphesi = false;
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\Tarife.java ///
+
+package com.goski.api.entity;
+
+import com.goski.api.entity.enums.AboneTipi;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "tarife")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Tarife {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "ad", nullable = false, length = 150)
+    private String ad;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "abone_tipi", nullable = false, length = 20)
+    private AboneTipi aboneTipi;
+
+    @Column(name = "gecerlilik_baslangic", nullable = false)
+    private LocalDate gecerlilikBaslangic;
+
+    @Column(name = "gecerlilik_bitis")
+    private LocalDate gecerlilikBitis;
+
+    @Column(name = "sabit_bedel", nullable = false, precision = 12, scale = 2)
+    private BigDecimal sabitBedel;
+}
+
+
+/// backend\src\main\java\com\goski\api\entity\TarifeKademe.java ///
+
+package com.goski.api.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import java.math.BigDecimal;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(
+        name = "tarife_kademe",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uq_tarife_kademe_alt_limit",
+                columnNames = {"tarife_id", "alt_limit_m3"}))
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class TarifeKademe {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "tarife_id", nullable = false)
+    private Tarife tarife;
+
+    @Column(name = "alt_limit_m3", nullable = false, precision = 14, scale = 3)
+    private BigDecimal altLimitM3;
+
+    @Column(name = "ust_limit_m3", precision = 14, scale = 3)
+    private BigDecimal ustLimitM3;
+
+    @Column(name = "birim_fiyat", nullable = false, precision = 12, scale = 4)
+    private BigDecimal birimFiyat;
+}
+
+
+/// backend\src\main\java\com\goski\api\exception\BusinessException.java ///
+
+package com.goski.api.exception;
+
+public class BusinessException extends RuntimeException {
+
+    public BusinessException(String message) {
+        super(message);
+    }
+
+    public BusinessException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\exception\ConflictException.java ///
+
+package com.goski.api.exception;
+
+public class ConflictException extends RuntimeException {
+
+    public ConflictException(String message) {
+        super(message);
+    }
+
+    public ConflictException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\exception\GlobalExceptionHandler.java ///
+
+package com.goski.api.exception;
+
+import com.goski.api.dto.response.ErrorResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleResourceNotFound(
+            ResourceNotFoundException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.NOT_FOUND, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ErrorResponse> handleBusiness(
+            BusinessException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.BAD_REQUEST, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorResponse> handleConflict(
+            ConflictException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.CONFLICT, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ErrorResponse> handleUnauthorized(
+            UnauthorizedException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.UNAUTHORIZED, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ErrorResponse> handleTooManyRequests(
+            TooManyRequestsException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.TOO_MANY_REQUESTS, exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(
+            MethodArgumentNotValidException exception,
+            HttpServletRequest request
+    ) {
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        for (FieldError fieldError : exception.getBindingResult().getFieldErrors()) {
+            fieldErrors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
+        }
+
+        return createResponse(HttpStatus.BAD_REQUEST, "İstek doğrulaması başarısız.", request, fieldErrors);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleUnreadableMessage(
+            HttpMessageNotReadableException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(
+                HttpStatus.BAD_REQUEST,
+                "İstek gövdesindeki JSON geçersiz veya bir enum değeri beklenen biçimde değil.",
+                request
+        );
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handleAuthentication(
+            AuthenticationException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.UNAUTHORIZED, "Kimlik doğrulama başarısız.", request);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(
+            AccessDeniedException exception,
+            HttpServletRequest request
+    ) {
+        return createResponse(HttpStatus.FORBIDDEN, "Bu işlem için yetkiniz bulunmuyor.", request);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleUnexpected(
+            Exception exception,
+            HttpServletRequest request
+    ) {
+        logger.error("Beklenmeyen bir hata oluştu. İstek yolu: {}", request.getRequestURI(), exception);
+        return createResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "Beklenmeyen bir hata oluştu.",
+                request
+        );
+    }
+
+    private ResponseEntity<ErrorResponse> createResponse(
+            HttpStatus status,
+            String message,
+            HttpServletRequest request
+    ) {
+        return createResponse(status, message, request, null);
+    }
+
+    private ResponseEntity<ErrorResponse> createResponse(
+            HttpStatus status,
+            String message,
+            HttpServletRequest request,
+            Map<String, String> fieldErrors
+    ) {
+        ErrorResponse response = new ErrorResponse(
+                OffsetDateTime.now(),
+                status.value(),
+                status.getReasonPhrase(),
+                message,
+                request.getRequestURI(),
+                fieldErrors
+        );
+        return ResponseEntity.status(status).body(response);
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\exception\ResourceNotFoundException.java ///
+
+package com.goski.api.exception;
+
+public class ResourceNotFoundException extends RuntimeException {
+
+    public ResourceNotFoundException(String message) {
+        super(message);
+    }
+
+    public ResourceNotFoundException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\exception\TooManyRequestsException.java ///
+
+package com.goski.api.exception;
+
+public class TooManyRequestsException extends RuntimeException {
+
+    public TooManyRequestsException(String message) {
+        super(message);
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\exception\UnauthorizedException.java ///
+
+package com.goski.api.exception;
+
+public class UnauthorizedException extends RuntimeException {
+
+    public UnauthorizedException(String message) {
+        super(message);
+    }
+
+    public UnauthorizedException(String message, Throwable cause) {
+        super(message, cause);
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\repository\AboneRepository.java ///
+
+package com.goski.api.repository;
+
+import com.goski.api.entity.Abone;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface AboneRepository extends JpaRepository<Abone, Long> {
+
+    boolean existsByAboneNo(String aboneNo);
+
+    boolean existsByAboneNoAndIdNot(String aboneNo, Long id);
+
+    List<Abone> findByKullaniciEmail(String email);
+}
+
+
+/// backend\src\main\java\com\goski\api\repository\ArizaRepository.java ///
+
+package com.goski.api.repository;
+
+import com.goski.api.entity.Ariza;
+import com.goski.api.entity.enums.ArizaDurum;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ArizaRepository extends JpaRepository<Ariza, Long> {
+
+    List<Ariza> findAllByOrderByOlusturmaZamaniDesc();
+
+    List<Ariza> findByAboneKullaniciIdOrderByOlusturmaZamaniDesc(Long kullaniciId);
+
+    long countByDurum(ArizaDurum durum);
+}
+
+
+/// backend\src\main\java\com\goski\api\repository\BildirimRepository.java ///
+
+package com.goski.api.repository;
+
+import com.goski.api.entity.Bildirim;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface BildirimRepository extends JpaRepository<Bildirim, Long> {
+
+    List<Bildirim> findByKullaniciIdOrderByOlusturmaZamaniDesc(Long kullaniciId);
+
+    List<Bildirim> findByKullaniciIdAndOkunduFalse(Long kullaniciId);
+
+    long countByKullaniciIdAndOkunduFalse(Long kullaniciId);
+}
+
+
+/// backend\src\main\java\com\goski\api\repository\DuyuruRepository.java ///
+
+package com.goski.api.repository;
+
+import com.goski.api.entity.Duyuru;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface DuyuruRepository extends JpaRepository<Duyuru, Long> {
+
+    List<Duyuru> findByYayindaTrueOrderByBaslangicZamaniDesc();
+
+    List<Duyuru> findAllByOrderByBaslangicZamaniDesc();
+}
+
+
+/// backend\src\main\java\com\goski\api\repository\FaturaRepository.java ///
+
+package com.goski.api.repository;
+
+import com.goski.api.entity.Fatura;
+import com.goski.api.entity.enums.FaturaDurum;
+import java.time.LocalDate;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface FaturaRepository extends JpaRepository<Fatura, Long> {
+
+    boolean existsBySayacIdAndDonemBitis(Long sayacId, LocalDate donemBitis);
+
+    List<Fatura> findByDurumAndSonOdemeTarihiBefore(FaturaDurum durum, LocalDate tarih);
+
+    List<Fatura> findByAboneKullaniciIdOrderByDonemBitisDesc(Long kullaniciId);
+}
+
+
+/// backend\src\main\java\com\goski\api\repository\KullaniciRepository.java ///
+
+package com.goski.api.repository;
+
+import com.goski.api.entity.Kullanici;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface KullaniciRepository extends JpaRepository<Kullanici, Long> {
+
+    Optional<Kullanici> findByEmail(String email);
+
+    List<Kullanici> findByAktifTrue();
+
+    boolean existsByEmail(String email);
+}
+
+
+/// backend\src\main\java\com\goski\api\repository\OdemeRepository.java ///
+
+package com.goski.api.repository;
+
+import com.goski.api.entity.Odeme;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface OdemeRepository extends JpaRepository<Odeme, Long> {
+
+    List<Odeme> findByFaturaIdOrderByOdemeZamaniDesc(Long faturaId);
+}
+
+
+/// backend\src\main\java\com\goski\api\repository\OkumaRepository.java ///
+
+package com.goski.api.repository;
+
+import com.goski.api.entity.Okuma;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface OkumaRepository extends JpaRepository<Okuma, Long> {
+
+    Optional<Okuma> findFirstBySayacIdOrderByOkumaZamaniDesc(Long sayacId);
+
+    Optional<Okuma> findFirstBySayacIdAndOkumaZamaniBeforeOrderByOkumaZamaniDesc(
+            Long sayacId,
+            OffsetDateTime okumaZamani
+    );
+
+    boolean existsBySayacIdAndOkumaZamani(Long sayacId, OffsetDateTime okumaZamani);
+
+    List<Okuma> findByOkumaZamaniGreaterThanEqualAndOkumaZamaniLessThan(
+            OffsetDateTime baslangicZamani,
+            OffsetDateTime bitisZamani
+    );
+
+    List<Okuma> findBySayacIdAndOkumaZamaniAfterOrderByOkumaZamaniDesc(
+            Long sayacId,
+            OffsetDateTime baslangicZamani
+    );
+
+    List<Okuma> findBySayacIdOrderByOkumaZamaniDesc(Long sayacId);
+}
+
+
+/// backend\src\main\java\com\goski\api\repository\SayacRepository.java ///
+
+package com.goski.api.repository;
+
+import com.goski.api.entity.Sayac;
+import com.goski.api.entity.enums.SayacDurum;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface SayacRepository extends JpaRepository<Sayac, Long> {
+
+    boolean existsBySeriNo(String seriNo);
+
+    boolean existsBySeriNoAndIdNot(String seriNo, Long id);
+
+    List<Sayac> findByAboneId(Long aboneId);
+
+    List<Sayac> findByAboneKullaniciEmail(String email);
+
+    List<Sayac> findByKacakSuphesiTrue();
+
+    List<Sayac> findByDurum(SayacDurum durum);
+
+    long countByDurum(SayacDurum durum);
+}
+
+
+/// backend\src\main\java\com\goski\api\repository\TarifeKademeRepository.java ///
+
+package com.goski.api.repository;
+
+import com.goski.api.entity.TarifeKademe;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface TarifeKademeRepository extends JpaRepository<TarifeKademe, Long> {
+
+    List<TarifeKademe> findByTarifeIdOrderByAltLimitM3Asc(Long tarifeId);
+}
+
+
+/// backend\src\main\java\com\goski\api\repository\TarifeRepository.java ///
+
+package com.goski.api.repository;
+
+import com.goski.api.entity.Tarife;
+import com.goski.api.entity.enums.AboneTipi;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface TarifeRepository extends JpaRepository<Tarife, Long> {
+
+    Optional<Tarife> findFirstByAboneTipiOrderByGecerlilikBaslangicDesc(AboneTipi aboneTipi);
+}
+
+
+/// backend\src\main\java\com\goski\api\scheduler\FaturaScheduler.java ///
+
+package com.goski.api.scheduler;
+
+import com.goski.api.service.FaturaService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class FaturaScheduler {
+
+    private final FaturaService faturaService;
+
+    @Scheduled(cron = "0 0 0 1 * ?")
+    public void aylikOtomatikFaturaKesimi() {
+        int uretilen = faturaService.tumAktifSayaclarIcinFaturaUret();
+        log.info("Aylık otomatik fatura kesimi tamamlandı. üretilenFaturaSayısı={}", uretilen);
+    }
+
+    @Scheduled(cron = "0 5 0 * * ?")
+    public void gunlukGecikmisFaturaKontrolu() {
+        int geciken = faturaService.gecikmisFaturalariGuncelle();
+        if (geciken > 0) {
+            log.info("Gecikmiş faturalar güncellendi. güncellenenFaturaSayısı={}", geciken);
+        }
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\security\CustomUserDetailsService.java ///
+
+package com.goski.api.security;
+
+import com.goski.api.entity.Kullanici;
+import com.goski.api.repository.KullaniciRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class CustomUserDetailsService implements UserDetailsService {
+
+    private final KullaniciRepository kullaniciRepository;
+
+    @Override
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        Kullanici kullanici = kullaniciRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException("Kullanıcı bulunamadı."));
+
+        return User.builder()
+                .username(kullanici.getEmail())
+                .password(kullanici.getSifreHash())
+                .authorities("ROLE_" + kullanici.getRol().name())
+                .disabled(!Boolean.TRUE.equals(kullanici.getAktif()))
+                .build();
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\security\JwtAuthenticationFilter.java ///
+
+package com.goski.api.security;
+
+import io.jsonwebtoken.JwtException;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+@Component
+@RequiredArgsConstructor
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private final JwtService jwtService;
+    private final CustomUserDetailsService userDetailsService;
+
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
+        String authorizationHeader = request.getHeader("Authorization");
+        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        String token = authorizationHeader.substring(7);
+        try {
+            String email = jwtService.extractEmail(token);
+            if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+                if (jwtService.isTokenValid(token, userDetails)) {
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(
+                                    userDetails,
+                                    null,
+                                    userDetails.getAuthorities()
+                            );
+                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                } else {
+                    SecurityContextHolder.clearContext();
+                }
+            } else if (email == null) {
+                SecurityContextHolder.clearContext();
+            }
+        } catch (JwtException | IllegalArgumentException | UsernameNotFoundException exception) {
+            SecurityContextHolder.clearContext();
+        }
+
+        filterChain.doFilter(request, response);
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\security\JwtService.java ///
+
+package com.goski.api.security;
+
+import com.goski.api.entity.Kullanici;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+import java.util.Date;
+import java.util.function.Function;
+import javax.crypto.SecretKey;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Service;
+
+@Service
+public class JwtService {
+
+    private final SecretKey signingKey;
+    private final long expirationMs;
+
+    public JwtService(
+            @Value("${app.jwt.secret}") String secret,
+            @Value("${app.jwt.expiration-ms}") long expirationMs
+    ) {
+        this.signingKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
+        this.expirationMs = expirationMs;
+    }
+
+    public String generateToken(Kullanici kullanici) {
+        Date issuedAt = new Date();
+        return Jwts.builder()
+                .subject(kullanici.getEmail())
+                .claim("role", kullanici.getRol().name())
+                .claim("userId", kullanici.getId())
+                .issuedAt(issuedAt)
+                .expiration(new Date(issuedAt.getTime() + expirationMs))
+                .signWith(signingKey, Jwts.SIG.HS256)
+                .compact();
+    }
+
+    public String extractEmail(String token) {
+        return extractClaim(token, Claims::getSubject);
+    }
+
+    public String extractRole(String token) {
+        return extractClaim(token, claims -> claims.get("role", String.class));
+    }
+
+    public Long extractUserId(String token) {
+        return extractClaim(token, claims -> {
+            Number userId = claims.get("userId", Number.class);
+            return userId == null ? null : userId.longValue();
+        });
+    }
+
+    public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
+        Claims claims = extractAllClaims(token);
+        return claimsResolver.apply(claims);
+    }
+
+    public boolean isTokenValid(String token, UserDetails userDetails) {
+        String email = extractEmail(token);
+        return email.equals(userDetails.getUsername())
+                && !isTokenExpired(token)
+                && userDetails.isEnabled();
+    }
+
+    public boolean isTokenValid(String token) {
+        return !isTokenExpired(token);
+    }
+
+    private boolean isTokenExpired(String token) {
+        Date expiration = extractClaim(token, Claims::getExpiration);
+        return expiration == null || expiration.before(new Date());
+    }
+
+    private Claims extractAllClaims(String token) {
+        return Jwts.parser()
+                .verifyWith(signingKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\security\SecurityConfig.java ///
+
+package com.goski.api.security;
+
+import com.goski.api.dto.response.ErrorResponse;
+import java.io.IOException;
+import java.time.OffsetDateTime;
+import java.util.Arrays;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import tools.jackson.databind.ObjectMapper;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+@Configuration
+@EnableMethodSecurity
+public class SecurityConfig {
+
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final ObjectMapper objectMapper;
+    private final String allowedOrigins;
+
+    public SecurityConfig(
+            JwtAuthenticationFilter jwtAuthenticationFilter,
+            ObjectMapper objectMapper,
+            @Value("${app.cors.allowed-origins}") String allowedOrigins
+    ) {
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.objectMapper = objectMapper;
+        this.allowedOrigins = allowedOrigins;
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(authenticationEntryPoint())
+                        .accessDeniedHandler(accessDeniedHandler())
+                )
+                .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(
+                                "/api/auth/register",
+                                "/api/auth/login",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
+                        ).permitAll()
+                        .anyRequest().authenticated()
+                )
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        List<String> origins = Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toList();
+        configuration.setAllowedOrigins(origins);
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(
+            AuthenticationConfiguration authenticationConfiguration
+    ) throws Exception {
+        return authenticationConfiguration.getAuthenticationManager();
+    }
+
+    @Bean
+    public AuthenticationEntryPoint authenticationEntryPoint() {
+        return (request, response, exception) -> writeErrorResponse(
+                response,
+                HttpStatus.UNAUTHORIZED,
+                "Kimlik doğrulama gerekli.",
+                request.getRequestURI()
+        );
+    }
+
+    @Bean
+    public AccessDeniedHandler accessDeniedHandler() {
+        return (request, response, exception) -> writeErrorResponse(
+                response,
+                HttpStatus.FORBIDDEN,
+                "Bu işlem için yetkiniz bulunmuyor.",
+                request.getRequestURI()
+        );
+    }
+
+    private void writeErrorResponse(
+            jakarta.servlet.http.HttpServletResponse response,
+            HttpStatus status,
+            String message,
+            String path
+    ) throws IOException {
+        ErrorResponse errorResponse = new ErrorResponse(
+                OffsetDateTime.now(),
+                status.value(),
+                status.getReasonPhrase(),
+                message,
+                path,
+                null
+        );
+        response.setStatus(status.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding("UTF-8");
+        objectMapper.writeValue(response.getOutputStream(), errorResponse);
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\service\AboneService.java ///
+
+package com.goski.api.service;
+
+import com.goski.api.dto.request.AboneCreateRequest;
+import com.goski.api.dto.request.AboneUpdateRequest;
+import com.goski.api.dto.response.AboneResponse;
+import com.goski.api.entity.Abone;
+import com.goski.api.entity.Kullanici;
+import com.goski.api.exception.ConflictException;
+import com.goski.api.exception.ResourceNotFoundException;
+import com.goski.api.repository.AboneRepository;
+import com.goski.api.repository.KullaniciRepository;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class AboneService {
+
+    private final AboneRepository aboneRepository;
+    private final KullaniciRepository kullaniciRepository;
+
+    @Transactional
+    public AboneResponse create(AboneCreateRequest request) {
+        String aboneNo = request.aboneNo().trim();
+        if (aboneRepository.existsByAboneNo(aboneNo)) {
+            throw new ConflictException("Bu abone numarası zaten kayıtlı.");
+        }
+
+        Kullanici kullanici = findKullanici(request.kullaniciId());
+        Abone abone = Abone.builder()
+                .kullanici(kullanici)
+                .aboneNo(aboneNo)
+                .adSoyad(request.adSoyad())
+                .tcNo(request.tcNo())
+                .telefon(request.telefon())
+                .adres(request.adres())
+                .aboneTipi(request.aboneTipi())
+                .build();
+        return toResponse(aboneRepository.save(abone));
+    }
+
+    public List<AboneResponse> getAll() {
+        return aboneRepository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public AboneResponse getById(Long id) {
+        return toResponse(findAbone(id));
+    }
+
+    public List<AboneResponse> getMyAboneler(String email) {
+        return aboneRepository.findByKullaniciEmail(email).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional
+    public AboneResponse update(Long id, AboneUpdateRequest request) {
+        Abone abone = findAbone(id);
+        String aboneNo = request.aboneNo().trim();
+        if (!abone.getAboneNo().equals(aboneNo)
+                && aboneRepository.existsByAboneNoAndIdNot(aboneNo, id)) {
+            throw new ConflictException("Bu abone numarası zaten kayıtlı.");
+        }
+
+        abone.setKullanici(findKullanici(request.kullaniciId()));
+        abone.setAboneNo(aboneNo);
+        abone.setAdSoyad(request.adSoyad());
+        abone.setTcNo(request.tcNo());
+        abone.setTelefon(request.telefon());
+        abone.setAdres(request.adres());
+        abone.setAboneTipi(request.aboneTipi());
+        return toResponse(aboneRepository.save(abone));
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        aboneRepository.delete(findAbone(id));
+    }
+
+    private Abone findAbone(Long id) {
+        return aboneRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Abone bulunamadı."));
+    }
+
+    private Kullanici findKullanici(Long kullaniciId) {
+        return kullaniciRepository.findById(kullaniciId)
+                .orElseThrow(() -> new ResourceNotFoundException("Kullanıcı bulunamadı."));
+    }
+
+    private AboneResponse toResponse(Abone abone) {
+        Kullanici kullanici = abone.getKullanici();
+        return new AboneResponse(
+                abone.getId(),
+                kullanici.getId(),
+                kullanici.getEmail(),
+                abone.getAboneNo(),
+                abone.getAdSoyad(),
+                abone.getTcNo(),
+                abone.getTelefon(),
+                abone.getAdres(),
+                abone.getAboneTipi()
+        );
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\service\ArizaService.java ///
+
+package com.goski.api.service;
+
+import com.goski.api.dto.request.ArizaCreateRequest;
+import com.goski.api.dto.response.ArizaResponse;
+import com.goski.api.entity.Abone;
+import com.goski.api.entity.Ariza;
+import com.goski.api.entity.Kullanici;
+import com.goski.api.entity.enums.ArizaDurum;
+import com.goski.api.entity.enums.BildirimTuru;
+import com.goski.api.entity.enums.Rol;
+import com.goski.api.exception.BusinessException;
+import com.goski.api.exception.ResourceNotFoundException;
+import com.goski.api.repository.AboneRepository;
+import com.goski.api.repository.ArizaRepository;
+import com.goski.api.repository.KullaniciRepository;
+import jakarta.persistence.EntityManager;
+import java.time.OffsetDateTime;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class ArizaService {
+
+    private final ArizaRepository arizaRepository;
+    private final AboneRepository aboneRepository;
+    private final KullaniciRepository kullaniciRepository;
+    private final EntityManager entityManager;
+    private final BildirimService bildirimService;
+
+    @Transactional
+    public ArizaResponse arizaOlustur(ArizaCreateRequest request, String email) {
+        Kullanici kullanici = findKullanici(email);
+        Abone abone = aboneRepository.findById(request.aboneId())
+                .orElseThrow(() -> new ResourceNotFoundException("Abone bulunamadı."));
+        if (kullanici.getRol() == Rol.ABONE
+                && !abone.getKullanici().getId().equals(kullanici.getId())) {
+            throw new AccessDeniedException("Bu abone adına arıza oluşturma yetkiniz yok.");
+        }
+
+        Ariza ariza = Ariza.builder()
+                .abone(abone)
+                .baslik(request.baslik())
+                .aciklama(request.aciklama())
+                .kategori(request.kategori())
+                .durum(ArizaDurum.ACIK)
+                .build();
+        Ariza kaydedilenAriza = arizaRepository.saveAndFlush(ariza);
+        entityManager.refresh(kaydedilenAriza);
+        return toResponse(kaydedilenAriza);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ArizaResponse> kullaniciArizalariniGetir(String email) {
+        Kullanici kullanici = findKullanici(email);
+        List<Ariza> arizalar = isPersonel(kullanici)
+                ? arizaRepository.findAllByOrderByOlusturmaZamaniDesc()
+                : arizaRepository.findByAboneKullaniciIdOrderByOlusturmaZamaniDesc(kullanici.getId());
+        return arizalar.stream().map(this::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ArizaResponse arizaGetirYetkili(Long arizaId, String email) {
+        return toResponse(findArizaYetkili(arizaId, email));
+    }
+
+    @Transactional
+    public ArizaResponse personelAta(Long arizaId, Long personelId, String islemYapanEmail) {
+        Ariza ariza = findAriza(arizaId);
+        if (ariza.getDurum() == ArizaDurum.COZULDU) {
+            throw new BusinessException("Çözülmüş arızaya personel atanamaz.");
+        }
+
+        Kullanici personel = personelId == null
+                ? findKullanici(islemYapanEmail)
+                : kullaniciRepository.findById(personelId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Personel bulunamadı."));
+        if (!isPersonel(personel)) {
+            throw new BusinessException("Arızaya yalnızca personel veya admin atanabilir.");
+        }
+
+        ariza.setAtananPersonel(personel);
+        ariza.setDurum(ArizaDurum.ATANDI);
+        return toResponse(arizaRepository.save(ariza));
+    }
+
+    @Transactional
+    public ArizaResponse arizaCoz(Long arizaId, String islemYapanEmail) {
+        Ariza ariza = findAriza(arizaId);
+        if (ariza.getDurum() == ArizaDurum.COZULDU) {
+            throw new BusinessException("Bu arıza daha önce çözülmüş.");
+        }
+
+        if (ariza.getAtananPersonel() == null) {
+            ariza.setAtananPersonel(findKullanici(islemYapanEmail));
+        }
+        ariza.setDurum(ArizaDurum.COZULDU);
+        ariza.setCozumZamani(OffsetDateTime.now());
+        Ariza cozulmusAriza = arizaRepository.save(ariza);
+        bildirimService.kullaniciyaBildirimOlustur(
+                ariza.getAbone().getKullanici(),
+                "Arıza talebiniz çözüldü",
+                "\"" + ariza.getBaslik() + "\" başlıklı arıza talebiniz çözüldü.",
+                BildirimTuru.ARIZA
+        );
+        return toResponse(cozulmusAriza);
+    }
+
+    private Ariza findAriza(Long arizaId) {
+        return arizaRepository.findById(arizaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Arıza bulunamadı."));
+    }
+
+    private Ariza findArizaYetkili(Long arizaId, String email) {
+        Kullanici kullanici = findKullanici(email);
+        Ariza ariza = findAriza(arizaId);
+        if (!isPersonel(kullanici)
+                && !ariza.getAbone().getKullanici().getId().equals(kullanici.getId())) {
+            throw new AccessDeniedException("Bu arızaya erişim yetkiniz yok.");
+        }
+        return ariza;
+    }
+
+    private Kullanici findKullanici(String email) {
+        return kullaniciRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Kullanıcı bulunamadı."));
+    }
+
+    private boolean isPersonel(Kullanici kullanici) {
+        return kullanici.getRol() == Rol.ADMIN || kullanici.getRol() == Rol.PERSONEL;
+    }
+
+    private ArizaResponse toResponse(Ariza ariza) {
+        Abone abone = ariza.getAbone();
+        Kullanici atananPersonel = ariza.getAtananPersonel();
+        return new ArizaResponse(
+                ariza.getId(),
+                abone.getId(),
+                abone.getAboneNo(),
+                abone.getAdSoyad(),
+                atananPersonel == null ? null : atananPersonel.getId(),
+                atananPersonel == null ? null : atananPersonel.getEmail(),
+                ariza.getBaslik(),
+                ariza.getAciklama(),
+                ariza.getKategori(),
+                ariza.getDurum(),
+                ariza.getOlusturmaZamani(),
+                ariza.getCozumZamani()
+        );
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\service\AuthService.java ///
+
+package com.goski.api.service;
+
+import com.goski.api.dto.request.LoginRequest;
+import com.goski.api.dto.request.RegisterRequest;
+import com.goski.api.dto.response.AuthResponse;
+import com.goski.api.dto.response.UserInfoResponse;
+import com.goski.api.entity.Kullanici;
+import com.goski.api.entity.enums.Rol;
+import com.goski.api.exception.ConflictException;
+import com.goski.api.exception.ResourceNotFoundException;
+import com.goski.api.repository.KullaniciRepository;
+import com.goski.api.security.JwtService;
+import java.time.OffsetDateTime;
+import java.util.Locale;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private final KullaniciRepository kullaniciRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
+
+    public AuthResponse register(RegisterRequest request) {
+        String email = normalizeEmail(request.email());
+        if (kullaniciRepository.existsByEmail(email)) {
+            throw new ConflictException("Bu e-posta adresi zaten kayıtlı.");
+        }
+
+        Kullanici kullanici = Kullanici.builder()
+                .email(email)
+                .sifreHash(passwordEncoder.encode(request.sifre()))
+                .rol(Rol.ABONE)
+                .aktif(true)
+                .olusturmaTarihi(OffsetDateTime.now())
+                .build();
+        Kullanici savedKullanici = kullaniciRepository.save(kullanici);
+        return createAuthResponse(savedKullanici);
+    }
+
+    public AuthResponse login(LoginRequest request) {
+        String email = normalizeEmail(request.email());
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(email, request.sifre())
+        );
+        Kullanici kullanici = kullaniciRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Kullanıcı bulunamadı."));
+        return createAuthResponse(kullanici);
+    }
+
+    public UserInfoResponse getCurrentUser(String email) {
+        Kullanici kullanici = kullaniciRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Kullanıcı bulunamadı."));
+        return new UserInfoResponse(
+                kullanici.getId(),
+                kullanici.getEmail(),
+                kullanici.getRol(),
+                kullanici.getAktif(),
+                kullanici.getOlusturmaTarihi()
+        );
+    }
+
+    private AuthResponse createAuthResponse(Kullanici kullanici) {
+        return new AuthResponse(
+                jwtService.generateToken(kullanici),
+                "Bearer",
+                kullanici.getId(),
+                kullanici.getEmail(),
+                kullanici.getRol()
+        );
+    }
+
+    private String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\service\BildirimService.java ///
+
+package com.goski.api.service;
+
+import com.goski.api.dto.request.BildirimCreateRequest;
+import com.goski.api.dto.response.BildirimResponse;
+import com.goski.api.dto.response.OkunmamisBildirimSayisiResponse;
+import com.goski.api.entity.Bildirim;
+import com.goski.api.entity.Kullanici;
+import com.goski.api.entity.enums.BildirimTuru;
+import com.goski.api.exception.ResourceNotFoundException;
+import com.goski.api.repository.BildirimRepository;
+import com.goski.api.repository.KullaniciRepository;
+import java.time.OffsetDateTime;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class BildirimService {
+
+    private final BildirimRepository bildirimRepository;
+    private final KullaniciRepository kullaniciRepository;
+
+    @Transactional
+    public List<BildirimResponse> bildirimGonder(BildirimCreateRequest request) {
+        if (request.kullaniciId() != null) {
+            Kullanici kullanici = kullaniciRepository.findById(request.kullaniciId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Kullanıcı bulunamadı."));
+            return List.of(toResponse(bildirimRepository.save(
+                    createBildirim(kullanici, request.baslik(), request.mesaj(), request.tur())
+            )));
+        }
+
+        List<Bildirim> bildirimler = kullaniciRepository.findByAktifTrue().stream()
+                .map(kullanici -> createBildirim(
+                        kullanici,
+                        request.baslik(),
+                        request.mesaj(),
+                        request.tur()
+                ))
+                .toList();
+        List<BildirimResponse> responses = bildirimRepository.saveAll(bildirimler).stream()
+                .map(this::toResponse)
+                .toList();
+        log.info("Aktif kullanıcılara toplu bildirim gönderildi. adet={}, tur={}", responses.size(), request.tur());
+        return responses;
+    }
+
+    @Transactional
+    public void kullaniciyaBildirimOlustur(
+            Kullanici kullanici,
+            String baslik,
+            String mesaj,
+            BildirimTuru tur
+    ) {
+        Bildirim bildirim = bildirimRepository.save(createBildirim(kullanici, baslik, mesaj, tur));
+        log.info("Bildirim oluşturuldu. bildirimId={}, kullaniciId={}, tur={}",
+                bildirim.getId(), kullanici.getId(), tur);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BildirimResponse> benimBildirimlerim(String email) {
+        Kullanici kullanici = findKullanici(email);
+        return bildirimRepository.findByKullaniciIdOrderByOlusturmaZamaniDesc(kullanici.getId()).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public OkunmamisBildirimSayisiResponse okunmamisSayisi(String email) {
+        Kullanici kullanici = findKullanici(email);
+        return new OkunmamisBildirimSayisiResponse(
+                bildirimRepository.countByKullaniciIdAndOkunduFalse(kullanici.getId())
+        );
+    }
+
+    @Transactional
+    public BildirimResponse okunduIsaretle(Long bildirimId, String email) {
+        Kullanici kullanici = findKullanici(email);
+        Bildirim bildirim = bildirimRepository.findById(bildirimId)
+                .orElseThrow(() -> new ResourceNotFoundException("Bildirim bulunamadı."));
+        if (!bildirim.getKullanici().getId().equals(kullanici.getId())) {
+            throw new AccessDeniedException("Bu bildirime erişim yetkiniz yok.");
+        }
+
+        bildirim.setOkundu(true);
+        bildirim.setOkunmaZamani(OffsetDateTime.now());
+        return toResponse(bildirimRepository.save(bildirim));
+    }
+
+    @Transactional
+    public void tumunuOkunduIsaretle(String email) {
+        Kullanici kullanici = findKullanici(email);
+        List<Bildirim> okunmamisBildirimler =
+                bildirimRepository.findByKullaniciIdAndOkunduFalse(kullanici.getId());
+        OffsetDateTime okunmaZamani = OffsetDateTime.now();
+        okunmamisBildirimler.forEach(bildirim -> {
+            bildirim.setOkundu(true);
+            bildirim.setOkunmaZamani(okunmaZamani);
+        });
+        bildirimRepository.saveAll(okunmamisBildirimler);
+        log.info("Kullanıcının okunmamış bildirimleri okundu olarak işaretlendi. kullaniciId={}, adet={}",
+                kullanici.getId(), okunmamisBildirimler.size());
+    }
+
+    private Bildirim createBildirim(
+            Kullanici kullanici,
+            String baslik,
+            String mesaj,
+            BildirimTuru tur
+    ) {
+        return Bildirim.builder()
+                .kullanici(kullanici)
+                .baslik(baslik)
+                .mesaj(mesaj)
+                .tur(tur)
+                .okundu(false)
+                .olusturmaZamani(OffsetDateTime.now())
+                .build();
+    }
+
+    private Kullanici findKullanici(String email) {
+        return kullaniciRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Kullanıcı bulunamadı."));
+    }
+
+    private BildirimResponse toResponse(Bildirim bildirim) {
+        return new BildirimResponse(
+                bildirim.getId(),
+                bildirim.getKullanici().getId(),
+                bildirim.getBaslik(),
+                bildirim.getMesaj(),
+                bildirim.getTur(),
+                bildirim.getOkundu(),
+                bildirim.getOlusturmaZamani(),
+                bildirim.getOkunmaZamani()
+        );
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\service\DashboardService.java ///
+
+package com.goski.api.service;
+
+import com.goski.api.dto.response.DashboardResponse;
+import com.goski.api.dto.response.SayacResponse;
+import com.goski.api.entity.Okuma;
+import com.goski.api.entity.Sayac;
+import com.goski.api.entity.enums.ArizaDurum;
+import com.goski.api.entity.enums.SayacDurum;
+import com.goski.api.repository.AboneRepository;
+import com.goski.api.repository.ArizaRepository;
+import com.goski.api.repository.OkumaRepository;
+import com.goski.api.repository.SayacRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class DashboardService {
+
+    private final RedisMetrikService redisMetrikService;
+    private final OkumaRepository okumaRepository;
+    private final ArizaRepository arizaRepository;
+    private final AboneRepository aboneRepository;
+    private final SayacRepository sayacRepository;
+
+    public DashboardResponse dashboardGetir() {
+        List<SayacResponse> kacakSupheliSayaclar = sayacRepository.findByKacakSuphesiTrue().stream()
+                .map(this::toSayacResponse)
+                .toList();
+
+        return new DashboardResponse(
+                gunlukToplamTuketimGetir(LocalDate.now()),
+                arizaRepository.countByDurum(ArizaDurum.ACIK),
+                aboneRepository.count(),
+                sayacRepository.countByDurum(SayacDurum.AKTIF),
+                kacakSupheliSayaclar.size(),
+                kacakSupheliSayaclar
+        );
+    }
+
+    private BigDecimal gunlukToplamTuketimGetir(LocalDate tarih) {
+        return redisMetrikService.gunlukTuketimiGetir(tarih)
+                .orElseGet(() -> veritabanindanGunlukTuketimHesapla(tarih))
+                .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private BigDecimal veritabanindanGunlukTuketimHesapla(LocalDate tarih) {
+        ZoneId zoneId = ZoneId.systemDefault();
+        OffsetDateTime gunBaslangici = tarih.atStartOfDay(zoneId).toOffsetDateTime();
+        OffsetDateTime ertesiGunBaslangici = tarih.plusDays(1).atStartOfDay(zoneId).toOffsetDateTime();
+
+        Map<Long, Okuma> sonOkumalar = new HashMap<>();
+        for (Okuma okuma : okumaRepository.findByOkumaZamaniGreaterThanEqualAndOkumaZamaniLessThan(
+                gunBaslangici,
+                ertesiGunBaslangici
+        )) {
+            sonOkumalar.merge(
+                    okuma.getSayac().getId(),
+                    okuma,
+                    (mevcut, yeni) -> mevcut.getOkumaZamani().isAfter(yeni.getOkumaZamani()) ? mevcut : yeni
+            );
+        }
+
+        BigDecimal toplamTuketim = BigDecimal.ZERO;
+        for (Map.Entry<Long, Okuma> entry : sonOkumalar.entrySet()) {
+            Okuma sonOkuma = entry.getValue();
+            Okuma oncekiOkuma = okumaRepository.findFirstBySayacIdAndOkumaZamaniBeforeOrderByOkumaZamaniDesc(
+                    entry.getKey(),
+                    gunBaslangici
+            ).orElse(null);
+            if (oncekiOkuma != null) {
+                BigDecimal fark = sonOkuma.getDegerM3().subtract(oncekiOkuma.getDegerM3());
+                if (fark.signum() > 0) {
+                    toplamTuketim = toplamTuketim.add(fark);
+                }
+            }
+        }
+        return toplamTuketim.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private SayacResponse toSayacResponse(Sayac sayac) {
+        var abone = sayac.getAbone();
+        return new SayacResponse(
+                sayac.getId(),
+                abone.getId(),
+                abone.getAboneNo(),
+                abone.getAdSoyad(),
+                sayac.getSeriNo(),
+                sayac.getKonum(),
+                sayac.getKurulumTarihi(),
+                sayac.getDurum(),
+                sayac.getKacakSuphesi()
+        );
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\service\DuyuruService.java ///
+
+package com.goski.api.service;
+
+import com.goski.api.dto.request.DuyuruCreateRequest;
+import com.goski.api.dto.request.DuyuruUpdateRequest;
+import com.goski.api.dto.response.DuyuruResponse;
+import com.goski.api.entity.Duyuru;
+import com.goski.api.exception.BusinessException;
+import com.goski.api.exception.ResourceNotFoundException;
+import com.goski.api.repository.DuyuruRepository;
+import com.goski.api.repository.KullaniciRepository;
+import java.time.OffsetDateTime;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+@Transactional(readOnly = true)
+public class DuyuruService {
+
+    private final DuyuruRepository duyuruRepository;
+    private final KullaniciRepository kullaniciRepository;
+
+    @Cacheable("duyurular")
+    public List<DuyuruResponse> aktifDuyurulariGetir() {
+        log.info("Duyuru önbellek kaybı; yayındaki duyurular veritabanından getiriliyor.");
+        return duyuruRepository.findByYayindaTrueOrderByBaslangicZamaniDesc().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public List<DuyuruResponse> tumDuyurulariGetir() {
+        return duyuruRepository.findAllByOrderByBaslangicZamaniDesc().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public DuyuruResponse duyuruGetir(Long id) {
+        return toResponse(findDuyuru(id));
+    }
+
+    @Transactional
+    @CacheEvict(value = "duyurular", allEntries = true)
+    public DuyuruResponse duyuruOlustur(DuyuruCreateRequest request, String yayinlayanEmail) {
+        validateTimePeriod(request.baslangicZamani(), request.bitisZamani());
+        var yayinlayan = kullaniciRepository.findByEmail(yayinlayanEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Duyuruyu yayımlayan kullanıcı bulunamadı."));
+        Duyuru duyuru = Duyuru.builder()
+                .yayinlayan(yayinlayan)
+                .baslik(request.baslik().trim())
+                .icerik(request.icerik().trim())
+                .tur(request.tur())
+                .baslangicZamani(request.baslangicZamani())
+                .bitisZamani(request.bitisZamani())
+                .yayinda(request.yayinda())
+                .build();
+        return toResponse(duyuruRepository.save(duyuru));
+    }
+
+    @Transactional
+    @CacheEvict(value = "duyurular", allEntries = true)
+    public DuyuruResponse duyuruGuncelle(Long id, DuyuruUpdateRequest request) {
+        validateTimePeriod(request.baslangicZamani(), request.bitisZamani());
+        Duyuru duyuru = findDuyuru(id);
+        duyuru.setBaslik(request.baslik().trim());
+        duyuru.setIcerik(request.icerik().trim());
+        duyuru.setTur(request.tur());
+        duyuru.setBaslangicZamani(request.baslangicZamani());
+        duyuru.setBitisZamani(request.bitisZamani());
+        duyuru.setYayinda(request.yayinda());
+        return toResponse(duyuruRepository.save(duyuru));
+    }
+
+    @Transactional
+    @CacheEvict(value = "duyurular", allEntries = true)
+    public void duyuruSil(Long id) {
+        duyuruRepository.delete(findDuyuru(id));
+    }
+
+    private Duyuru findDuyuru(Long id) {
+        return duyuruRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Duyuru bulunamadı."));
+    }
+
+    private void validateTimePeriod(
+            OffsetDateTime baslangicZamani,
+            OffsetDateTime bitisZamani
+    ) {
+        if (bitisZamani != null && bitisZamani.isBefore(baslangicZamani)) {
+            throw new BusinessException("Duyuru bitiş zamanı başlangıç zamanından önce olamaz.");
+        }
+    }
+
+    private DuyuruResponse toResponse(Duyuru duyuru) {
+        return new DuyuruResponse(
+                duyuru.getId(),
+                duyuru.getBaslik(),
+                duyuru.getIcerik(),
+                duyuru.getTur(),
+                duyuru.getBaslangicZamani(),
+                duyuru.getBitisZamani(),
+                duyuru.getYayinda(),
+                duyuru.getYayinlayan().getEmail()
+        );
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\service\FaturaService.java ///
+
+package com.goski.api.service;
+
+import com.goski.api.dto.response.FaturaResponse;
+import com.goski.api.dto.response.OdemeResponse;
+import com.goski.api.entity.Abone;
+import com.goski.api.entity.Fatura;
+import com.goski.api.entity.Kullanici;
+import com.goski.api.entity.Okuma;
+import com.goski.api.entity.Odeme;
+import com.goski.api.entity.Sayac;
+import com.goski.api.entity.Tarife;
+import com.goski.api.entity.TarifeKademe;
+import com.goski.api.entity.enums.BildirimTuru;
+import com.goski.api.entity.enums.FaturaDurum;
+import com.goski.api.entity.enums.OdemeYontem;
+import com.goski.api.entity.enums.Rol;
+import com.goski.api.entity.enums.SayacDurum;
+import com.goski.api.exception.BusinessException;
+import com.goski.api.exception.ResourceNotFoundException;
+import com.goski.api.repository.FaturaRepository;
+import com.goski.api.repository.KullaniciRepository;
+import com.goski.api.repository.OdemeRepository;
+import com.goski.api.repository.OkumaRepository;
+import com.goski.api.repository.SayacRepository;
+import com.goski.api.repository.TarifeKademeRepository;
+import com.goski.api.repository.TarifeRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class FaturaService {
+
+    private final FaturaRepository faturaRepository;
+    private final OdemeRepository odemeRepository;
+    private final SayacRepository sayacRepository;
+    private final OkumaRepository okumaRepository;
+    private final TarifeRepository tarifeRepository;
+    private final TarifeKademeRepository tarifeKademeRepository;
+    private final KullaniciRepository kullaniciRepository;
+    private final TransactionTemplate transactionTemplate;
+    private final BildirimService bildirimService;
+
+    public BigDecimal kademeliTutarHesapla(
+            BigDecimal tuketimM3,
+            Tarife tarife,
+            List<TarifeKademe> kademeler
+    ) {
+        BigDecimal tutar = tarife.getSabitBedel();
+        for (TarifeKademe kademe : kademeler.stream()
+                .sorted(Comparator.comparing(TarifeKademe::getAltLimitM3))
+                .toList()) {
+            BigDecimal altLimit = kademe.getAltLimitM3();
+            if (tuketimM3.compareTo(altLimit) <= 0) {
+                continue;
+            }
+
+            BigDecimal kademeTuketimi = kademe.getUstLimitM3() == null
+                    ? tuketimM3.subtract(altLimit)
+                    : tuketimM3.min(kademe.getUstLimitM3()).subtract(altLimit);
+            tutar = tutar.add(kademeTuketimi.multiply(kademe.getBirimFiyat()));
+        }
+        return tutar.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    @Transactional
+    public FaturaResponse sayacIcinFaturaOlustur(Long sayacId) {
+        Sayac sayac = findSayac(sayacId);
+        List<Okuma> okumalar = okumaRepository.findBySayacIdOrderByOkumaZamaniDesc(sayacId);
+        if (okumalar.size() < 2) {
+            throw new BusinessException("Fatura oluşturmak için en az iki sayaç okuması gereklidir.");
+        }
+
+        Okuma sonOkuma = okumalar.get(0);
+        Okuma oncekiOkuma = okumalar.get(1);
+        LocalDate donemBaslangic = oncekiOkuma.getOkumaZamani().toLocalDate();
+        LocalDate donemBitis = sonOkuma.getOkumaZamani().toLocalDate();
+        if (faturaRepository.existsBySayacIdAndDonemBitis(sayacId, donemBitis)) {
+            throw new BusinessException("Bu sayaç ve dönem için fatura zaten oluşturulmuş.");
+        }
+
+        BigDecimal tuketimM3 = sonOkuma.getDegerM3().subtract(oncekiOkuma.getDegerM3());
+        if (tuketimM3.signum() < 0) {
+            throw new BusinessException("Sayaç tüketimi negatif olamaz.");
+        }
+
+        Abone abone = sayac.getAbone();
+        Tarife tarife = tarifeRepository
+                .findFirstByAboneTipiOrderByGecerlilikBaslangicDesc(abone.getAboneTipi())
+                .orElseThrow(() -> new BusinessException("Abone tipi için tanımlı tarife bulunamadı."));
+        List<TarifeKademe> kademeler = tarifeKademeRepository
+                .findByTarifeIdOrderByAltLimitM3Asc(tarife.getId());
+
+        Fatura fatura = Fatura.builder()
+                .abone(abone)
+                .sayac(sayac)
+                .tarife(tarife)
+                .donemBaslangic(donemBaslangic)
+                .donemBitis(donemBitis)
+                .tuketimM3(tuketimM3)
+                .tutar(kademeliTutarHesapla(tuketimM3, tarife, kademeler))
+                .sonOdemeTarihi(LocalDate.now().plusDays(15))
+                .durum(FaturaDurum.BEKLIYOR)
+                .build();
+        Fatura kaydedilenFatura = faturaRepository.save(fatura);
+        bildirimService.kullaniciyaBildirimOlustur(
+                abone.getKullanici(),
+                "Yeni faturanız oluşturuldu",
+                donemBaslangic + " - " + donemBitis + " dönemi için "
+                        + fatura.getTutar() + " TL tutarında faturanız oluşturuldu.",
+                BildirimTuru.FATURA
+        );
+        return toResponse(kaydedilenFatura);
+    }
+
+    public int tumAktifSayaclarIcinFaturaUret() {
+        int uretilenFaturaSayisi = 0;
+        for (Sayac sayac : sayacRepository.findByDurum(SayacDurum.AKTIF)) {
+            try {
+                transactionTemplate.execute(status -> sayacIcinFaturaOlustur(sayac.getId()));
+                uretilenFaturaSayisi++;
+            } catch (BusinessException exception) {
+                log.warn(
+                        "Sayaç için fatura üretimi atlandı. sayacId={}, neden={}",
+                        sayac.getId(),
+                        exception.getMessage()
+                );
+            }
+        }
+        return uretilenFaturaSayisi;
+    }
+
+    @Transactional
+    public int gecikmisFaturalariGuncelle() {
+        List<Fatura> gecikenFaturalar = faturaRepository.findByDurumAndSonOdemeTarihiBefore(
+                FaturaDurum.BEKLIYOR,
+                LocalDate.now()
+        );
+        gecikenFaturalar.forEach(fatura -> fatura.setDurum(FaturaDurum.GECIKMIS));
+        faturaRepository.saveAll(gecikenFaturalar);
+        return gecikenFaturalar.size();
+    }
+
+    @Transactional
+    public OdemeResponse faturaOde(Long faturaId, String email) {
+        Fatura fatura = findFaturaYetkili(faturaId, email);
+        if (fatura.getDurum() == FaturaDurum.ODENDI) {
+            throw new BusinessException("Bu fatura daha önce ödenmiş.");
+        }
+
+        fatura.setDurum(FaturaDurum.ODENDI);
+        faturaRepository.save(fatura);
+
+        String referansNo = "SIM-" + UUID.randomUUID().toString()
+                .substring(0, 8).toUpperCase(java.util.Locale.ROOT);
+        Odeme odeme = Odeme.builder()
+                .fatura(fatura)
+                .tutar(fatura.getTutar())
+                .odemeZamani(OffsetDateTime.now())
+                .yontem(OdemeYontem.SIMULASYON)
+                .referansNo(referansNo)
+                .build();
+        return toOdemeResponse(odemeRepository.save(odeme));
+    }
+
+    @Transactional(readOnly = true)
+    public List<FaturaResponse> kullaniciFaturalariniGetir(String email) {
+        Kullanici kullanici = findKullanici(email);
+        List<Fatura> faturalar = isPersonel(kullanici)
+                ? faturaRepository.findAll()
+                : faturaRepository.findByAboneKullaniciIdOrderByDonemBitisDesc(kullanici.getId());
+        return faturalar.stream().map(this::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public FaturaResponse faturaGetirYetkili(Long faturaId, String email) {
+        return toResponse(findFaturaYetkili(faturaId, email));
+    }
+
+    private Fatura findFaturaYetkili(Long faturaId, String email) {
+        Kullanici kullanici = findKullanici(email);
+        Fatura fatura = faturaRepository.findById(faturaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Fatura bulunamadı."));
+        if (!isPersonel(kullanici)
+                && !fatura.getAbone().getKullanici().getId().equals(kullanici.getId())) {
+            throw new AccessDeniedException("Bu faturaya erişim yetkiniz yok.");
+        }
+        return fatura;
+    }
+
+    private boolean isPersonel(Kullanici kullanici) {
+        return kullanici.getRol() == Rol.ADMIN || kullanici.getRol() == Rol.PERSONEL;
+    }
+
+    private Sayac findSayac(Long sayacId) {
+        return sayacRepository.findById(sayacId)
+                .orElseThrow(() -> new ResourceNotFoundException("Sayaç bulunamadı."));
+    }
+
+    private Kullanici findKullanici(String email) {
+        return kullaniciRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Kullanıcı bulunamadı."));
+    }
+
+    private FaturaResponse toResponse(Fatura fatura) {
+        Abone abone = fatura.getAbone();
+        Sayac sayac = fatura.getSayac();
+        Tarife tarife = fatura.getTarife();
+        List<OdemeResponse> odemeler = odemeRepository
+                .findByFaturaIdOrderByOdemeZamaniDesc(fatura.getId()).stream()
+                .map(this::toOdemeResponse)
+                .toList();
+        return new FaturaResponse(
+                fatura.getId(),
+                abone.getId(),
+                abone.getAboneNo(),
+                sayac.getId(),
+                sayac.getSeriNo(),
+                tarife.getId(),
+                tarife.getAd(),
+                fatura.getDonemBaslangic(),
+                fatura.getDonemBitis(),
+                fatura.getTuketimM3(),
+                fatura.getTutar(),
+                fatura.getSonOdemeTarihi(),
+                fatura.getDurum(),
+                odemeler
+        );
+    }
+
+    private OdemeResponse toOdemeResponse(Odeme odeme) {
+        return new OdemeResponse(
+                odeme.getId(),
+                odeme.getFatura().getId(),
+                odeme.getTutar(),
+                odeme.getOdemeZamani(),
+                odeme.getYontem(),
+                odeme.getReferansNo()
+        );
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\service\OkumaService.java ///
+
+package com.goski.api.service;
+
+import com.goski.api.dto.request.OkumaCreateRequest;
+import com.goski.api.dto.response.OkumaResponse;
+import com.goski.api.entity.Okuma;
+import com.goski.api.entity.Sayac;
+import com.goski.api.entity.enums.OkumaKaynak;
+import com.goski.api.exception.BusinessException;
+import com.goski.api.exception.ResourceNotFoundException;
+import com.goski.api.repository.KullaniciRepository;
+import com.goski.api.repository.OkumaRepository;
+import com.goski.api.repository.SayacRepository;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+@Transactional(readOnly = true)
+public class OkumaService {
+
+    private final OkumaRepository okumaRepository;
+    private final SayacRepository sayacRepository;
+    private final KullaniciRepository kullaniciRepository;
+    private final RedisMetrikService redisMetrikService;
+
+    public List<OkumaResponse> getAll() {
+        return okumaRepository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public List<OkumaResponse> getBySayacId(Long sayacId, String requesterEmail, boolean isStaff) {
+        Sayac sayac = findSayac(sayacId);
+        if (!isStaff && !sayac.getAbone().getKullanici().getEmail().equals(requesterEmail)) {
+            throw new AccessDeniedException("Bu sayacın okumalarını görüntüleme yetkiniz yok.");
+        }
+        return okumaRepository.findBySayacIdOrderByOkumaZamaniDesc(sayacId).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional
+    public OkumaResponse yeniOkumaEkle(OkumaCreateRequest request, String okuyanPersonelEmail) {
+        Sayac sayac = findSayac(request.sayacId());
+        var okuyanPersonel = kullaniciRepository.findByEmail(okuyanPersonelEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Okumayı giren kullanıcı bulunamadı."));
+        OffsetDateTime okumaZamani = request.okumaZamani() == null
+                ? OffsetDateTime.now()
+                : request.okumaZamani();
+
+        if (okumaZamani.isAfter(OffsetDateTime.now())) {
+            throw new BusinessException("Okuma zamanı gelecekte olamaz.");
+        }
+        if (okumaRepository.existsBySayacIdAndOkumaZamani(request.sayacId(), okumaZamani)) {
+            throw new BusinessException("Bu sayaç için aynı zamanda kayıtlı bir okuma zaten var.");
+        }
+
+        var oncekiOkuma = okumaRepository.findFirstBySayacIdOrderByOkumaZamaniDesc(request.sayacId());
+        if (oncekiOkuma.isPresent()
+                && request.degerM3().compareTo(oncekiOkuma.get().getDegerM3()) <= 0) {
+            throw new BusinessException("Yeni okuma değeri önceki okumadan büyük olmalıdır.");
+        }
+
+        if (oncekiOkuma.isPresent()) {
+            BigDecimal guncelTuketim = request.degerM3().subtract(oncekiOkuma.get().getDegerM3());
+            List<Okuma> sonUcAyOkumalari = okumaRepository
+                    .findBySayacIdAndOkumaZamaniAfterOrderByOkumaZamaniDesc(
+                            request.sayacId(),
+                            OffsetDateTime.now().minusMonths(3)
+                    );
+            if (sonUcAyOkumalari.size() >= 2) {
+                BigDecimal ucAylikTuketim = sonUcAyOkumalari.get(0).getDegerM3()
+                        .subtract(sonUcAyOkumalari.get(sonUcAyOkumalari.size() - 1).getDegerM3());
+                BigDecimal aylikOrtalama = ucAylikTuketim.divide(
+                        BigDecimal.valueOf(3),
+                        2,
+                        RoundingMode.HALF_UP
+                );
+                if (guncelTuketim.compareTo(aylikOrtalama.multiply(BigDecimal.valueOf(3))) > 0) {
+                    sayac.setKacakSuphesi(true);
+                    sayacRepository.save(sayac);
+                    log.warn(
+                            "Sayaçta kaçak şüphesi tespit edildi. sayaçId={}, güncelTüketim={}, üçAylıkOrtalama={}",
+                            sayac.getId(),
+                            guncelTuketim,
+                            aylikOrtalama
+                    );
+                }
+            }
+        }
+
+        Okuma okuma = Okuma.builder()
+                .sayac(sayac)
+                .degerM3(request.degerM3())
+                .okumaZamani(okumaZamani)
+                .kaynak(request.kaynak())
+                .okuyanPersonel(okuyanPersonel)
+                .build();
+        Okuma kaydedilenOkuma = okumaRepository.save(okuma);
+        redisMetrikService.yeniOkumaKaydedildi(
+                sayac.getId(),
+                kaydedilenOkuma.getDegerM3(),
+                kaydedilenOkuma.getOkumaZamani(),
+                oncekiOkuma.map(Okuma::getDegerM3).orElse(null)
+        );
+        return toResponse(kaydedilenOkuma);
+    }
+
+    @Transactional
+    public List<OkumaResponse> topluOkumaYukle(MultipartFile file, String okuyanPersonelEmail) {
+        List<OkumaResponse> responses = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
+            String line;
+            int lineNumber = 0;
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+                if (lineNumber == 1 && line.startsWith("\uFEFF")) {
+                    line = line.substring(1);
+                }
+                String trimmedLine = line.trim();
+                if (trimmedLine.isEmpty()
+                        || trimmedLine.startsWith("#")
+                        || trimmedLine.toLowerCase(java.util.Locale.ROOT).startsWith("sayacid")) {
+                    continue;
+                }
+
+                String[] columns = trimmedLine.split(",", -1);
+                if (columns.length < 2 || columns.length > 3) {
+                    throw csvBusinessException(lineNumber, "İki veya üç sütun bekleniyor.");
+                }
+
+                try {
+                    Long sayacId = Long.valueOf(columns[0].trim());
+                    BigDecimal degerM3 = new BigDecimal(columns[1].trim());
+                    if (sayacId <= 0) {
+                        throw new NumberFormatException("Sayaç kimliği pozitif olmalıdır.");
+                    }
+                    if (degerM3.signum() < 0) {
+                        throw new NumberFormatException("Okuma değeri negatif olamaz.");
+                    }
+                    OffsetDateTime okumaZamani = columns.length == 3 && !columns[2].isBlank()
+                            ? OffsetDateTime.parse(columns[2].trim())
+                            : null;
+                    responses.add(yeniOkumaEkle(new OkumaCreateRequest(
+                            sayacId,
+                            degerM3,
+                            okumaZamani,
+                            OkumaKaynak.TOPLU
+                    ), okuyanPersonelEmail));
+                } catch (NumberFormatException | DateTimeParseException exception) {
+                    throw csvBusinessException(lineNumber, "Sütun biçimi geçersiz.", exception);
+                } catch (BusinessException exception) {
+                    throw csvBusinessException(lineNumber, exception.getMessage(), exception);
+                }
+            }
+        } catch (IOException exception) {
+            throw new BusinessException("CSV dosyası okunamadı.", exception);
+        }
+        return responses;
+    }
+
+    private BusinessException csvBusinessException(int lineNumber, String message) {
+        return new BusinessException("CSV " + lineNumber + ". satır: " + message);
+    }
+
+    private BusinessException csvBusinessException(
+            int lineNumber,
+            String message,
+            RuntimeException cause
+    ) {
+        return new BusinessException("CSV " + lineNumber + ". satır: " + message, cause);
+    }
+
+    private Sayac findSayac(Long sayacId) {
+        return sayacRepository.findById(sayacId)
+                .orElseThrow(() -> new ResourceNotFoundException("Sayaç bulunamadı."));
+    }
+
+    private OkumaResponse toResponse(Okuma okuma) {
+        Sayac sayac = okuma.getSayac();
+        return new OkumaResponse(
+                okuma.getId(),
+                sayac.getId(),
+                sayac.getSeriNo(),
+                okuma.getDegerM3(),
+                okuma.getOkumaZamani(),
+                okuma.getKaynak(),
+                okuma.getOkuyanPersonel() == null ? null : okuma.getOkuyanPersonel().getEmail(),
+                sayac.getKacakSuphesi()
+        );
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\service\RateLimitService.java ///
+
+package com.goski.api.service;
+
+import com.goski.api.exception.TooManyRequestsException;
+import java.time.Duration;
+import java.util.Locale;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataAccessException;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Service;
+
+@Service
+public class RateLimitService {
+
+    private static final Logger logger = LoggerFactory.getLogger(RateLimitService.class);
+    private static final String LOGIN_KEY_PREFIX = "rate_limit:login:";
+    private static final String ARIZA_KEY_PREFIX = "ariza:";
+    private static final String TOO_MANY_REQUESTS_MESSAGE =
+            "Çok fazla giriş denemesi yaptınız. Lütfen biraz bekleyip tekrar deneyin.";
+    private static final String TOO_MANY_ARIZA_REQUESTS_MESSAGE =
+            "Çok fazla arıza talebi oluşturdunuz. Lütfen biraz bekleyip tekrar deneyin.";
+
+    private final StringRedisTemplate redisTemplate;
+    private final int maxAttempts;
+    private final long windowSeconds;
+
+    public RateLimitService(
+            StringRedisTemplate redisTemplate,
+            @Value("${app.rate-limit.login.max-attempts}") int maxAttempts,
+            @Value("${app.rate-limit.login.window-seconds}") long windowSeconds
+    ) {
+        this.redisTemplate = redisTemplate;
+        this.maxAttempts = maxAttempts;
+        this.windowSeconds = windowSeconds;
+    }
+
+    public void checkLoginRateLimit(String email) {
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+        String key = LOGIN_KEY_PREFIX + normalizedEmail;
+
+        try {
+            Long attempts = redisTemplate.opsForValue().increment(key);
+            if (Long.valueOf(1L).equals(attempts)) {
+                redisTemplate.expire(key, Duration.ofSeconds(windowSeconds));
+            }
+            if (attempts != null && attempts > maxAttempts) {
+                throw new TooManyRequestsException(TOO_MANY_REQUESTS_MESSAGE);
+            }
+        } catch (DataAccessException exception) {
+            logger.warn("Giriş hız sınırı Redis erişim hatası nedeniyle uygulanamadı.", exception);
+        }
+    }
+
+    public void checkArizaRateLimit(String email) {
+        String key = ARIZA_KEY_PREFIX + email;
+
+        try {
+            Long attempts = redisTemplate.opsForValue().increment(key);
+            if (Long.valueOf(1L).equals(attempts)) {
+                redisTemplate.expire(key, Duration.ofSeconds(60));
+            }
+            if (attempts != null && attempts > 3) {
+                throw new TooManyRequestsException(TOO_MANY_ARIZA_REQUESTS_MESSAGE);
+            }
+        } catch (DataAccessException exception) {
+            logger.warn("Arıza talebi hız sınırı Redis erişim hatası nedeniyle uygulanamadı.", exception);
+        }
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\service\RedisMetrikService.java ///
+
+package com.goski.api.service;
+
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class RedisMetrikService {
+
+    private static final String SON_OKUMA_KEY_PREFIX = "sayac:son_okuma:";
+    private static final String GUNLUK_TUKETIM_KEY_PREFIX = "dashboard:gunluk_tuketim:";
+
+    private final StringRedisTemplate redisTemplate;
+
+    public void yeniOkumaKaydedildi(
+            Long sayacId,
+            BigDecimal degerM3,
+            OffsetDateTime okumaZamani,
+            BigDecimal oncekiDegerM3
+    ) {
+        try {
+            redisTemplate.opsForValue().set(
+                    SON_OKUMA_KEY_PREFIX + sayacId,
+                    degerM3.toPlainString()
+            );
+        } catch (DataAccessException exception) {
+            log.warn("Son sayaç okuması Redis'e yazılamadı. sayaçId={}", sayacId, exception);
+        }
+
+        LocalDate bugun = LocalDate.now();
+        if (okumaZamani.atZoneSameInstant(ZoneId.systemDefault()).toLocalDate().equals(bugun)
+                && oncekiDegerM3 != null) {
+            BigDecimal tuketimFarki = degerM3.subtract(oncekiDegerM3);
+            if (tuketimFarki.signum() > 0) {
+                String key = GUNLUK_TUKETIM_KEY_PREFIX + bugun;
+                try {
+                    redisTemplate.opsForValue().increment(key, tuketimFarki.doubleValue());
+                    redisTemplate.expire(key, Duration.ofHours(48));
+                } catch (DataAccessException exception) {
+                    log.warn("Günlük sayaç tüketimi Redis'te güncellenemedi. sayaçId={}", sayacId, exception);
+                }
+            }
+        }
+    }
+
+    public Optional<BigDecimal> gunlukTuketimiGetir(LocalDate tarih) {
+        try {
+            String value = redisTemplate.opsForValue().get(GUNLUK_TUKETIM_KEY_PREFIX + tarih);
+            return value == null ? Optional.empty() : Optional.of(new BigDecimal(value));
+        } catch (DataAccessException | NumberFormatException exception) {
+            log.warn("Günlük sayaç tüketimi Redis'ten okunamadı. tarih={}", tarih, exception);
+            return Optional.empty();
+        }
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\service\SayacService.java ///
+
+package com.goski.api.service;
+
+import com.goski.api.dto.request.SayacCreateRequest;
+import com.goski.api.dto.request.SayacUpdateRequest;
+import com.goski.api.dto.response.SayacResponse;
+import com.goski.api.entity.Abone;
+import com.goski.api.entity.Sayac;
+import com.goski.api.exception.ConflictException;
+import com.goski.api.exception.ResourceNotFoundException;
+import com.goski.api.repository.AboneRepository;
+import com.goski.api.repository.SayacRepository;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class SayacService {
+
+    private final SayacRepository sayacRepository;
+    private final AboneRepository aboneRepository;
+
+    @Transactional
+    public SayacResponse create(SayacCreateRequest request) {
+        String seriNo = request.seriNo().trim();
+        if (sayacRepository.existsBySeriNo(seriNo)) {
+            throw new ConflictException("Bu seri numarasına sahip sayaç zaten kayıtlı.");
+        }
+
+        Abone abone = findAbone(request.aboneId());
+        Sayac sayac = Sayac.builder()
+                .abone(abone)
+                .seriNo(seriNo)
+                .konum(request.konum())
+                .kurulumTarihi(request.kurulumTarihi())
+                .durum(request.durum())
+                .kacakSuphesi(false)
+                .build();
+        return toResponse(sayacRepository.save(sayac));
+    }
+
+    public List<SayacResponse> getAll() {
+        return sayacRepository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public List<SayacResponse> getByAboneId(Long aboneId) {
+        findAbone(aboneId);
+        return sayacRepository.findByAboneId(aboneId).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public List<SayacResponse> getMySayaclar(String email) {
+        return sayacRepository.findByAboneKullaniciEmail(email).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public SayacResponse getById(Long id, String requesterEmail, boolean isStaff) {
+        Sayac sayac = findSayac(id);
+        if (!isStaff && !sayac.getAbone().getKullanici().getEmail().equals(requesterEmail)) {
+            throw new AccessDeniedException("Bu sayacı görüntüleme yetkiniz yok.");
+        }
+        return toResponse(sayac);
+    }
+
+    @Transactional
+    public SayacResponse update(Long id, SayacUpdateRequest request) {
+        Sayac sayac = findSayac(id);
+        String seriNo = request.seriNo().trim();
+        if (sayacRepository.existsBySeriNoAndIdNot(seriNo, id)) {
+            throw new ConflictException("Bu seri numarasına sahip sayaç zaten kayıtlı.");
+        }
+
+        sayac.setSeriNo(seriNo);
+        sayac.setKonum(request.konum());
+        sayac.setKurulumTarihi(request.kurulumTarihi());
+        sayac.setDurum(request.durum());
+        return toResponse(sayacRepository.save(sayac));
+    }
+
+    @Transactional
+    public SayacResponse kacakSuphesiTemizle(Long id) {
+        Sayac sayac = findSayac(id);
+        sayac.setKacakSuphesi(false);
+        return toResponse(sayacRepository.save(sayac));
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        sayacRepository.delete(findSayac(id));
+    }
+
+    private Sayac findSayac(Long id) {
+        return sayacRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Sayaç bulunamadı."));
+    }
+
+    private Abone findAbone(Long id) {
+        return aboneRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Abone bulunamadı."));
+    }
+
+    private SayacResponse toResponse(Sayac sayac) {
+        Abone abone = sayac.getAbone();
+        return new SayacResponse(
+                sayac.getId(),
+                abone.getId(),
+                abone.getAboneNo(),
+                abone.getAdSoyad(),
+                sayac.getSeriNo(),
+                sayac.getKonum(),
+                sayac.getKurulumTarihi(),
+                sayac.getDurum(),
+                sayac.getKacakSuphesi()
+        );
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\service\TarifeService.java ///
+
+package com.goski.api.service;
+
+import com.goski.api.dto.request.TarifeCreateRequest;
+import com.goski.api.dto.request.TarifeKademeRequest;
+import com.goski.api.dto.response.TarifeKademeResponse;
+import com.goski.api.dto.response.TarifeResponse;
+import com.goski.api.entity.Tarife;
+import com.goski.api.entity.TarifeKademe;
+import com.goski.api.exception.BusinessException;
+import com.goski.api.exception.ResourceNotFoundException;
+import com.goski.api.repository.TarifeKademeRepository;
+import com.goski.api.repository.TarifeRepository;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class TarifeService {
+
+    private final TarifeRepository tarifeRepository;
+    private final TarifeKademeRepository tarifeKademeRepository;
+
+    @Cacheable("tarifeler")
+    public List<TarifeResponse> getAll() {
+        return tarifeRepository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public TarifeResponse getById(Long id) {
+        return toResponse(findTarife(id));
+    }
+
+    @Transactional
+    @CacheEvict(value = "tarifeler", allEntries = true)
+    public TarifeResponse create(TarifeCreateRequest request) {
+        validateValidityPeriod(request);
+        Tarife tarife = Tarife.builder()
+                .ad(request.ad().trim())
+                .aboneTipi(request.aboneTipi())
+                .gecerlilikBaslangic(request.gecerlilikBaslangic())
+                .gecerlilikBitis(request.gecerlilikBitis())
+                .sabitBedel(request.sabitBedel())
+                .build();
+        return toResponse(tarifeRepository.save(tarife));
+    }
+
+    @Transactional
+    @CacheEvict(value = "tarifeler", allEntries = true)
+    public TarifeResponse update(Long id, TarifeCreateRequest request) {
+        validateValidityPeriod(request);
+        Tarife tarife = findTarife(id);
+        tarife.setAd(request.ad().trim());
+        tarife.setAboneTipi(request.aboneTipi());
+        tarife.setGecerlilikBaslangic(request.gecerlilikBaslangic());
+        tarife.setGecerlilikBitis(request.gecerlilikBitis());
+        tarife.setSabitBedel(request.sabitBedel());
+        return toResponse(tarifeRepository.save(tarife));
+    }
+
+    @Transactional
+    @CacheEvict(value = "tarifeler", allEntries = true)
+    public TarifeKademeResponse addKademe(Long tarifeId, TarifeKademeRequest request) {
+        if (request.ustLimitM3() != null
+                && request.ustLimitM3().compareTo(request.altLimitM3()) <= 0) {
+            throw new BusinessException("Kademe üst limiti alt limitinden büyük olmalıdır.");
+        }
+
+        Tarife tarife = findTarife(tarifeId);
+        boolean duplicateAltLimit = tarifeKademeRepository
+                .findByTarifeIdOrderByAltLimitM3Asc(tarifeId).stream()
+                .anyMatch(kademe -> kademe.getAltLimitM3().compareTo(request.altLimitM3()) == 0);
+        if (duplicateAltLimit) {
+            throw new BusinessException("Bu tarife için aynı alt limitte bir kademe zaten kayıtlı.");
+        }
+
+        TarifeKademe kademe = TarifeKademe.builder()
+                .tarife(tarife)
+                .altLimitM3(request.altLimitM3())
+                .ustLimitM3(request.ustLimitM3())
+                .birimFiyat(request.birimFiyat())
+                .build();
+        return toKademeResponse(tarifeKademeRepository.save(kademe));
+    }
+
+    private Tarife findTarife(Long id) {
+        return tarifeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Tarife bulunamadı."));
+    }
+
+    private void validateValidityPeriod(TarifeCreateRequest request) {
+        if (request.gecerlilikBitis() != null
+                && request.gecerlilikBitis().isBefore(request.gecerlilikBaslangic())) {
+            throw new BusinessException("Tarife geçerlilik bitiş tarihi başlangıç tarihinden önce olamaz.");
+        }
+    }
+
+    private TarifeResponse toResponse(Tarife tarife) {
+        List<TarifeKademeResponse> kademeler = tarifeKademeRepository
+                .findByTarifeIdOrderByAltLimitM3Asc(tarife.getId()).stream()
+                .map(this::toKademeResponse)
+                .toList();
+        return new TarifeResponse(
+                tarife.getId(),
+                tarife.getAd(),
+                tarife.getAboneTipi(),
+                tarife.getGecerlilikBaslangic(),
+                tarife.getGecerlilikBitis(),
+                tarife.getSabitBedel(),
+                kademeler
+        );
+    }
+
+    private TarifeKademeResponse toKademeResponse(TarifeKademe kademe) {
+        return new TarifeKademeResponse(
+                kademe.getId(),
+                kademe.getAltLimitM3(),
+                kademe.getUstLimitM3(),
+                kademe.getBirimFiyat()
+        );
+    }
+}
+
+
+/// backend\src\main\java\com\goski\api\GoskiApiApplication.java ///
+
+package com.goski.api;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
+
+@SpringBootApplication
+@EnableScheduling
+public class GoskiApiApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(GoskiApiApplication.class, args);
+	}
+
+}
+
+
+/// backend\src\main\resources\db\migration\V1__init_schema.sql ///
+
+CREATE TABLE kullanici (
+    id BIGSERIAL PRIMARY KEY,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    sifre_hash VARCHAR(255) NOT NULL,
+    rol VARCHAR(20) NOT NULL CHECK (rol IN ('ABONE', 'PERSONEL', 'ADMIN')),
+    aktif BOOLEAN NOT NULL DEFAULT TRUE,
+    olusturma_tarihi TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE abone (
+    id BIGSERIAL PRIMARY KEY,
+    kullanici_id BIGINT NOT NULL REFERENCES kullanici (id),
+    abone_no VARCHAR(50) NOT NULL UNIQUE,
+    ad_soyad VARCHAR(255) NOT NULL,
+    tc_no VARCHAR(11) NOT NULL,
+    telefon VARCHAR(30) NOT NULL,
+    adres TEXT NOT NULL,
+    abone_tipi VARCHAR(20) NOT NULL CHECK (abone_tipi IN ('KONUT', 'TICARI', 'SANAYI'))
+);
+
+CREATE TABLE sayac (
+    id BIGSERIAL PRIMARY KEY,
+    abone_id BIGINT NOT NULL REFERENCES abone (id),
+    seri_no VARCHAR(100) NOT NULL UNIQUE,
+    konum TEXT NOT NULL,
+    kurulum_tarihi DATE NOT NULL,
+    durum VARCHAR(20) NOT NULL CHECK (durum IN ('AKTIF', 'PASIF', 'ARIZALI')),
+    kacak_suphesi BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE okuma (
+    id BIGSERIAL PRIMARY KEY,
+    sayac_id BIGINT NOT NULL REFERENCES sayac (id),
+    deger_m3 NUMERIC(14, 3) NOT NULL CHECK (deger_m3 >= 0),
+    okuma_zamani TIMESTAMPTZ NOT NULL,
+    kaynak VARCHAR(20) NOT NULL CHECK (kaynak IN ('MANUEL', 'TOPLU', 'SIMULATOR')),
+    okuyan_personel_id BIGINT REFERENCES kullanici (id),
+    CONSTRAINT uq_okuma_sayac_zamani UNIQUE (sayac_id, okuma_zamani)
+);
+
+CREATE TABLE tarife (
+    id BIGSERIAL PRIMARY KEY,
+    ad VARCHAR(150) NOT NULL,
+    abone_tipi VARCHAR(20) NOT NULL CHECK (abone_tipi IN ('KONUT', 'TICARI', 'SANAYI')),
+    gecerlilik_baslangic DATE NOT NULL,
+    gecerlilik_bitis DATE,
+    sabit_bedel NUMERIC(12, 2) NOT NULL CHECK (sabit_bedel >= 0),
+    CONSTRAINT ck_tarife_gecerlilik CHECK (
+        gecerlilik_bitis IS NULL OR gecerlilik_bitis >= gecerlilik_baslangic
+    )
+);
+
+CREATE TABLE tarife_kademe (
+    id BIGSERIAL PRIMARY KEY,
+    tarife_id BIGINT NOT NULL REFERENCES tarife (id),
+    alt_limit_m3 NUMERIC(14, 3) NOT NULL CHECK (alt_limit_m3 >= 0),
+    ust_limit_m3 NUMERIC(14, 3),
+    birim_fiyat NUMERIC(12, 4) NOT NULL CHECK (birim_fiyat >= 0),
+    CONSTRAINT ck_tarife_kademe_limit CHECK (
+        ust_limit_m3 IS NULL OR ust_limit_m3 > alt_limit_m3
+    ),
+    CONSTRAINT uq_tarife_kademe_alt_limit UNIQUE (tarife_id, alt_limit_m3)
+);
+
+CREATE TABLE fatura (
+    id BIGSERIAL PRIMARY KEY,
+    abone_id BIGINT NOT NULL REFERENCES abone (id),
+    sayac_id BIGINT NOT NULL REFERENCES sayac (id),
+    tarife_id BIGINT NOT NULL REFERENCES tarife (id),
+    donem_baslangic DATE NOT NULL,
+    donem_bitis DATE NOT NULL,
+    tuketim_m3 NUMERIC(14, 3) NOT NULL CHECK (tuketim_m3 >= 0),
+    tutar NUMERIC(12, 2) NOT NULL CHECK (tutar >= 0),
+    son_odeme_tarihi DATE NOT NULL,
+    durum VARCHAR(20) NOT NULL CHECK (durum IN ('BEKLIYOR', 'ODENDI', 'GECIKMIS')),
+    CONSTRAINT ck_fatura_donem CHECK (donem_bitis >= donem_baslangic)
+);
+
+CREATE TABLE odeme (
+    id BIGSERIAL PRIMARY KEY,
+    fatura_id BIGINT NOT NULL REFERENCES fatura (id),
+    tutar NUMERIC(12, 2) NOT NULL CHECK (tutar > 0),
+    odeme_zamani TIMESTAMPTZ NOT NULL,
+    yontem VARCHAR(20) NOT NULL CHECK (yontem IN ('SIMULASYON', 'KART', 'HAVALE')),
+    referans_no VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE ariza (
+    id BIGSERIAL PRIMARY KEY,
+    abone_id BIGINT NOT NULL REFERENCES abone (id),
+    atanan_personel_id BIGINT REFERENCES kullanici (id),
+    baslik VARCHAR(255) NOT NULL,
+    aciklama TEXT NOT NULL,
+    kategori VARCHAR(30) NOT NULL CHECK (
+        kategori IN ('KESINTI', 'KACAK', 'DUSUK_BASINC', 'SAYAC', 'DIGER')
+    ),
+    durum VARCHAR(20) NOT NULL CHECK (durum IN ('ACIK', 'ATANDI', 'COZULDU')),
+    olusturma_zamani TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    cozum_zamani TIMESTAMPTZ
+);
+
+CREATE TABLE duyuru (
+    id BIGSERIAL PRIMARY KEY,
+    yayinlayan_id BIGINT NOT NULL REFERENCES kullanici (id),
+    baslik VARCHAR(255) NOT NULL,
+    icerik TEXT NOT NULL,
+    tur VARCHAR(20) NOT NULL CHECK (tur IN ('KESINTI', 'BAKIM', 'GENEL')),
+    baslangic_zamani TIMESTAMPTZ NOT NULL,
+    bitis_zamani TIMESTAMPTZ,
+    yayinda BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE INDEX idx_sayac_abone_id ON sayac (abone_id);
+CREATE INDEX idx_abone_kullanici_id ON abone (kullanici_id);
+CREATE INDEX idx_okuma_sayac_zamani ON okuma (sayac_id, okuma_zamani DESC);
+CREATE INDEX idx_okuma_okuyan_personel_id ON okuma (okuyan_personel_id);
+CREATE INDEX idx_tarife_abone_tipi_gecerlilik ON tarife (abone_tipi, gecerlilik_baslangic);
+CREATE INDEX idx_tarife_kademe_tarife_id ON tarife_kademe (tarife_id);
+CREATE INDEX idx_fatura_abone_id_durum ON fatura (abone_id, durum);
+CREATE INDEX idx_fatura_sayac_id ON fatura (sayac_id);
+CREATE INDEX idx_fatura_tarife_id ON fatura (tarife_id);
+CREATE INDEX idx_odeme_fatura_id ON odeme (fatura_id);
+CREATE INDEX idx_ariza_abone_id_durum ON ariza (abone_id, durum);
+CREATE INDEX idx_ariza_atanan_personel_id ON ariza (atanan_personel_id);
+CREATE INDEX idx_duyuru_yayinlayan_baslangic ON duyuru (yayinlayan_id, baslangic_zamani);
+
+
+/// backend\src\main\resources\db\migration\V2__bildirim.sql ///
+
+CREATE TABLE bildirim (
+    id BIGSERIAL PRIMARY KEY,
+    kullanici_id BIGINT NOT NULL REFERENCES kullanici (id) ON DELETE CASCADE,
+    baslik VARCHAR(200) NOT NULL,
+    mesaj TEXT NOT NULL,
+    tur VARCHAR(30) NOT NULL CHECK (tur IN ('FATURA', 'ARIZA', 'DUYURU', 'GENEL')),
+    okundu BOOLEAN NOT NULL DEFAULT FALSE,
+    olusturma_zamani TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    okunma_zamani TIMESTAMPTZ
+);
+
+CREATE INDEX idx_bildirim_kullanici_olusturma
+    ON bildirim (kullanici_id, olusturma_zamani DESC);
+
+
+/// backend\src\main\resources\application.yml ///
+
+spring:
+  application:
+    name: goski-api
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:goski_db}
+    username: ${DB_USER:goski_user}
+    password: ${DB_PASSWORD:goski_pass}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+app:
+  rate-limit:
+    login:
+      max-attempts: ${LOGIN_RATE_LIMIT_MAX:5}
+      window-seconds: ${LOGIN_RATE_LIMIT_WINDOW_SECONDS:60}
+  jwt:
+    secret: ${JWT_SECRET:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+
