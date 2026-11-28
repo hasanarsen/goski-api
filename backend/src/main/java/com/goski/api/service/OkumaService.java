@@ -62,6 +62,9 @@ public class OkumaService {
     @Transactional
     public OkumaResponse yeniOkumaEkle(OkumaCreateRequest request, String okuyanPersonelEmail) {
         Sayac sayac = findSayac(request.sayacId());
+        if (sayac.getDurum() != SayacDurum.AKTIF) {
+            throw new BusinessException("Sadece aktif sayaçlara okuma girilebilir.");
+        }
         var okuyanPersonel = kullaniciRepository.findByEmail(okuyanPersonelEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Okumayı giren kullanıcı bulunamadı."));
         OffsetDateTime okumaZamani = request.okumaZamani() == null
@@ -76,6 +79,10 @@ public class OkumaService {
         }
 
         var oncekiOkuma = okumaRepository.findFirstBySayacIdOrderByOkumaZamaniDesc(request.sayacId());
+        if (oncekiOkuma.isPresent()
+                && okumaZamani.isBefore(oncekiOkuma.get().getOkumaZamani())) {
+            throw new BusinessException("Yeni okuma zamanı önceki okuma zamanından önce olamaz.");
+        }
         if (oncekiOkuma.isPresent()
                 && request.degerM3().compareTo(oncekiOkuma.get().getDegerM3()) <= 0) {
             throw new BusinessException("Yeni okuma değeri önceki okumadan büyük olmalıdır.");

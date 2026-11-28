@@ -10,6 +10,7 @@ import com.goski.api.entity.Odeme;
 import com.goski.api.entity.Sayac;
 import com.goski.api.entity.Tarife;
 import com.goski.api.entity.TarifeKademe;
+import com.goski.api.entity.enums.AboneDurum;
 import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.FaturaDurum;
 import com.goski.api.entity.enums.OdemeYontem;
@@ -78,6 +79,13 @@ public class FaturaService {
     @Transactional
     public FaturaResponse sayacIcinFaturaOlustur(Long sayacId) {
         Sayac sayac = findSayac(sayacId);
+        if (sayac.getDurum() != SayacDurum.AKTIF) {
+            throw new BusinessException("Sadece aktif sayaçlar için fatura oluşturulabilir.");
+        }
+        Abone abone = sayac.getAbone();
+        if (abone.getDurum() != AboneDurum.AKTIF) {
+            throw new BusinessException("Sadece aktif abonelikler için fatura oluşturulabilir.");
+        }
         List<Okuma> okumalar = okumaRepository.findBySayacIdOrderByOkumaZamaniDesc(sayacId);
         if (okumalar.size() < 2) {
             throw new BusinessException("Fatura oluşturmak için en az iki sayaç okuması gereklidir.");
@@ -110,9 +118,9 @@ public class FaturaService {
             throw new BusinessException("Sayaç tüketimi negatif olamaz.");
         }
 
-        Abone abone = sayac.getAbone();
         Tarife tarife = tarifeRepository
-                .findFirstByAboneTipiOrderByGecerlilikBaslangicDesc(abone.getAboneTipi())
+                .findGecerliTarifeler(abone.getAboneTipi(), donemBitis).stream()
+                .findFirst()
                 .orElseThrow(() -> new BusinessException("Abone tipi için tanımlı tarife bulunamadı."));
         List<TarifeKademe> kademeler = tarifeKademeRepository
                 .findByTarifeIdOrderByAltLimitM3Asc(tarife.getId());

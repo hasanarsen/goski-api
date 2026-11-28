@@ -102,6 +102,16 @@ class OkumaServiceTest {
     }
 
     @Test
+    void yeniOkumaEkleRejectsReadingsForPassiveMeters() {
+        assertInactiveMeterRejected(SayacDurum.PASIF);
+    }
+
+    @Test
+    void yeniOkumaEkleRejectsReadingsForFaultyMeters() {
+        assertInactiveMeterRejected(SayacDurum.ARIZALI);
+    }
+
+    @Test
     void yeniOkumaEkleRejectsDuplicateTimestamp() {
         OffsetDateTime okumaZamani = OffsetDateTime.now().minusMinutes(1);
         when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac(19L, "owner@example.com")));
@@ -152,6 +162,27 @@ class OkumaServiceTest {
                 )
         );
 
+        verify(okumaRepository, never()).save(any(Okuma.class));
+    }
+
+    @Test
+    void yeniOkumaEkleRejectsReadingTimestampBeforePreviousReading() {
+        OffsetDateTime oncekiOkumaZamani = OffsetDateTime.now().minusHours(2);
+        when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac(19L, "owner@example.com")));
+        when(kullaniciRepository.findByEmail("staff@example.com"))
+                .thenReturn(Optional.of(kullanici("staff@example.com")));
+        when(okumaRepository.findFirstBySayacIdOrderByOkumaZamaniDesc(19L))
+                .thenReturn(Optional.of(okuma(19L, new BigDecimal("125.50"), oncekiOkumaZamani)));
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> okumaService.yeniOkumaEkle(
+                        request(new BigDecimal("126"), oncekiOkumaZamani.minusMinutes(1)),
+                        "staff@example.com"
+                )
+        );
+
+        assertEquals("Yeni okuma zamanı önceki okuma zamanından önce olamaz.", exception.getMessage());
         verify(okumaRepository, never()).save(any(Okuma.class));
     }
 
@@ -408,6 +439,23 @@ class OkumaServiceTest {
 
     private OkumaCreateRequest request(BigDecimal value, OffsetDateTime time) {
         return new OkumaCreateRequest(19L, value, time, OkumaKaynak.MANUEL);
+    }
+
+    private void assertInactiveMeterRejected(SayacDurum durum) {
+        Sayac sayac = sayac(19L, "owner@example.com");
+        sayac.setDurum(durum);
+        when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> okumaService.yeniOkumaEkle(
+                        request(BigDecimal.TEN, OffsetDateTime.now().minusMinutes(1)),
+                        "staff@example.com"
+                )
+        );
+
+        assertEquals("Sadece aktif sayaçlara okuma girilebilir.", exception.getMessage());
+        verify(okumaRepository, never()).save(any(Okuma.class));
     }
 
     private Sayac sayac(Long id, String ownerEmail) {

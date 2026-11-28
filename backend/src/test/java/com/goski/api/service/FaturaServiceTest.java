@@ -18,6 +18,7 @@ import com.goski.api.entity.Odeme;
 import com.goski.api.entity.Sayac;
 import com.goski.api.entity.Tarife;
 import com.goski.api.entity.TarifeKademe;
+import com.goski.api.entity.enums.AboneDurum;
 import com.goski.api.entity.enums.AboneTipi;
 import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.FaturaDurum;
@@ -128,8 +129,8 @@ class FaturaServiceTest {
         ));
         when(faturaRepository.findFirstBySayacIdOrderByDonemBitisDesc(19L))
                 .thenReturn(Optional.empty());
-        when(tarifeRepository.findFirstByAboneTipiOrderByGecerlilikBaslangicDesc(AboneTipi.KONUT))
-                .thenReturn(Optional.of(tarife));
+        when(tarifeRepository.findGecerliTarifeler(AboneTipi.KONUT, LocalDate.of(2025, 2, 1)))
+                .thenReturn(List.of(tarife));
         when(tarifeKademeRepository.findByTarifeIdOrderByAltLimitM3Asc(4L))
                 .thenReturn(List.of(kademe("0", "50", "2")));
         when(faturaRepository.save(any(Fatura.class))).thenAnswer(invocation -> {
@@ -165,6 +166,88 @@ class FaturaServiceTest {
                 .thenReturn(List.of(okuma(sayac(19L, "owner@example.com"), "100", "2025-02-01T10:00:00Z")));
 
         assertThrows(BusinessException.class, () -> faturaService.sayacIcinFaturaOlustur(19L));
+        verify(faturaRepository, never()).save(any(Fatura.class));
+    }
+
+    @Test
+    void sayacIcinFaturaOlusturPasifSayactaFaturaOlusturmayiReddeder() {
+        Sayac sayac = sayac(19L, "owner@example.com");
+        sayac.setDurum(SayacDurum.PASIF);
+        when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> faturaService.sayacIcinFaturaOlustur(19L)
+        );
+
+        assertEquals("Sadece aktif sayaçlar için fatura oluşturulabilir.", exception.getMessage());
+        verify(okumaRepository, never()).findBySayacIdOrderByOkumaZamaniDesc(19L);
+    }
+
+    @Test
+    void sayacIcinFaturaOlusturArizaliSayactaFaturaOlusturmayiReddeder() {
+        Sayac sayac = sayac(19L, "owner@example.com");
+        sayac.setDurum(SayacDurum.ARIZALI);
+        when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> faturaService.sayacIcinFaturaOlustur(19L)
+        );
+
+        assertEquals("Sadece aktif sayaçlar için fatura oluşturulabilir.", exception.getMessage());
+        verify(okumaRepository, never()).findBySayacIdOrderByOkumaZamaniDesc(19L);
+    }
+
+    @Test
+    void sayacIcinFaturaOlusturBekleyenAbonelikteFaturaOlusturmayiReddeder() {
+        Sayac sayac = sayac(19L, "owner@example.com");
+        sayac.getAbone().setDurum(AboneDurum.BEKLIYOR);
+        when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> faturaService.sayacIcinFaturaOlustur(19L)
+        );
+
+        assertEquals("Sadece aktif abonelikler için fatura oluşturulabilir.", exception.getMessage());
+        verify(okumaRepository, never()).findBySayacIdOrderByOkumaZamaniDesc(19L);
+    }
+
+    @Test
+    void sayacIcinFaturaOlusturReddedilmisAbonelikteFaturaOlusturmayiReddeder() {
+        Sayac sayac = sayac(19L, "owner@example.com");
+        sayac.getAbone().setDurum(AboneDurum.REDDEDILDI);
+        when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> faturaService.sayacIcinFaturaOlustur(19L)
+        );
+
+        assertEquals("Sadece aktif abonelikler için fatura oluşturulabilir.", exception.getMessage());
+        verify(okumaRepository, never()).findBySayacIdOrderByOkumaZamaniDesc(19L);
+    }
+
+    @Test
+    void sayacIcinFaturaOlusturDonemBitisindeGecerliTarifeYoksaHataVerir() {
+        Sayac sayac = sayac(19L, "owner@example.com");
+        when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
+        when(okumaRepository.findBySayacIdOrderByOkumaZamaniDesc(19L)).thenReturn(List.of(
+                okuma(sayac, "140", "2025-02-01T10:00:00Z"),
+                okuma(sayac, "100", "2025-01-01T10:00:00Z")
+        ));
+        when(faturaRepository.findFirstBySayacIdOrderByDonemBitisDesc(19L))
+                .thenReturn(Optional.empty());
+        when(tarifeRepository.findGecerliTarifeler(AboneTipi.KONUT, LocalDate.of(2025, 2, 1)))
+                .thenReturn(List.of());
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> faturaService.sayacIcinFaturaOlustur(19L)
+        );
+
+        assertEquals("Abone tipi için tanımlı tarife bulunamadı.", exception.getMessage());
         verify(faturaRepository, never()).save(any(Fatura.class));
     }
 
@@ -353,8 +436,9 @@ class FaturaServiceTest {
         when(sayacRepository.findById(19L)).thenReturn(Optional.of(sayac));
         when(okumaRepository.findBySayacIdOrderByOkumaZamaniDesc(19L)).thenReturn(okumalar);
         when(faturaRepository.findFirstBySayacIdOrderByDonemBitisDesc(19L)).thenReturn(sonFatura);
-        when(tarifeRepository.findFirstByAboneTipiOrderByGecerlilikBaslangicDesc(AboneTipi.KONUT))
-                .thenReturn(Optional.of(tarife));
+        LocalDate donemBitis = okumalar.get(0).getOkumaZamani().toLocalDate();
+        when(tarifeRepository.findGecerliTarifeler(AboneTipi.KONUT, donemBitis))
+                .thenReturn(List.of(tarife));
         when(tarifeKademeRepository.findByTarifeIdOrderByAltLimitM3Asc(4L))
                 .thenReturn(List.of(kademe("0", null, "2")));
         when(faturaRepository.save(any(Fatura.class))).thenAnswer(invocation -> {
@@ -373,6 +457,7 @@ class FaturaServiceTest {
                         .kullanici(kullanici(1L, ownerEmail, Rol.ABONE))
                         .aboneNo("AB-123")
                         .aboneTipi(AboneTipi.KONUT)
+                        .durum(AboneDurum.AKTIF)
                         .build())
                 .seriNo("SN-123")
                 .durum(SayacDurum.AKTIF)
