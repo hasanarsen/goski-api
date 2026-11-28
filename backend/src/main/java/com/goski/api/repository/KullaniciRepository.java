@@ -16,5 +16,9 @@ public interface KullaniciRepository extends JpaRepository<Kullanici, Long> {
 
     List<Kullanici> findByAktifTrueOrderByEmailAsc();
 
+    List<Kullanici> findAllByOrderByOlusturmaTarihiDesc();
+
+    List<Kullanici> findByRolOrderByOlusturmaTarihiDesc(Rol rol);
+
     boolean existsByEmail(String email);
 }

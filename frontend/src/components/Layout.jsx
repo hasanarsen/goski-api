@@ -30,7 +30,9 @@ const subscriberLinks = [
 
 const managementLinks = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/admin/aboneler', label: 'Abone & Sayaç', icon: Users },
+  { to: '/admin/personeller', label: 'Personel Yönetimi', icon: Users },
+  { to: '/admin/aboneler', label: 'Abone Yönetimi', icon: Users },
+  { to: '/admin/sayaclar', label: 'Sayaç Yönetimi', icon: Radio },
   { to: '/admin/okumalar', label: 'Sayaç Okuma', icon: Radio },
   { to: '/faturalar', label: 'Tüm Faturalar', icon: CreditCard },
   { to: '/admin/arizalar', label: 'Arıza Yönetimi', icon: Wrench },
@@ -44,7 +46,9 @@ function Sidebar({ mobileOpen, closeMobile }) {
   const { user } = useAuth()
   const location = useLocation()
   const isSubscriber = user?.rol === 'ABONE'
-  const links = isSubscriber ? subscriberLinks : managementLinks
+  const links = isSubscriber
+    ? subscriberLinks
+    : managementLinks.filter(({ to }) => to !== '/admin/personeller' || user?.rol === 'ADMIN')
   const menuTitle = isSubscriber ? 'Abone Portalı' : 'Yönetim Paneli'
 
   function renderLinks(links) {

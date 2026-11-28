@@ -5,7 +5,9 @@ import AdminArizalar from './pages/AdminArizalar.jsx'
 import AdminBildirimler from './pages/AdminBildirimler.jsx'
 import AdminDashboard from './pages/AdminDashboard.jsx'
 import AdminDuyurular from './pages/AdminDuyurular.jsx'
+import AdminPersoneller from './pages/AdminPersoneller.jsx'
 import AdminOkumalar from './pages/AdminOkumalar.jsx'
+import AdminSayaclar from './pages/AdminSayaclar.jsx'
 import AdminTarifeler from './pages/AdminTarifeler.jsx'
 import Arizalar from './pages/Arizalar.jsx'
 import Bildirimler from './pages/Bildirimler.jsx'
@@ -36,11 +38,16 @@ export default function App() {
           <Route element={<ProtectedRoute allowedRoles={['PERSONEL', 'ADMIN']} />}>
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/aboneler" element={<AdminAboneler />} />
+            <Route path="/admin/sayaclar" element={<AdminSayaclar />} />
             <Route path="/admin/okumalar" element={<AdminOkumalar />} />
             <Route path="/admin/arizalar" element={<AdminArizalar />} />
             <Route path="/admin/duyurular" element={<AdminDuyurular />} />
             <Route path="/admin/tarifeler" element={<AdminTarifeler />} />
             <Route path="/admin/bildirimler" element={<AdminBildirimler />} />
+            <Route path="/admin/kullanicilar" element={<Navigate replace to="/admin/personeller" />} />
+            <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+              <Route path="/admin/personeller" element={<AdminPersoneller />} />
+            </Route>
           </Route>
         </Route>
       </Route>

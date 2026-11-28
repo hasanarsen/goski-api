@@ -2,6 +2,7 @@ const statusStyles = {
   ODENDI: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
   COZULDU: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
   AKTIF: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+  PASIF: 'bg-red-50 text-red-700 ring-red-600/20',
   BEKLIYOR: 'bg-amber-50 text-amber-800 ring-amber-600/20',
   ATANDI: 'bg-amber-50 text-amber-800 ring-amber-600/20',
   BAKIM: 'bg-amber-50 text-amber-800 ring-amber-600/20',

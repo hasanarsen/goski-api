@@ -100,4 +100,28 @@ export function downloadFaturalarExcel(durum) {
   )
 }
 
+export function downloadOkumaSablonu() {
+  return downloadFile('/okumalar/toplu/sablon', 'goski-okuma-sablonu.csv')
+}
+
+export async function getKullanicilar(params) {
+  const { data } = await axiosClient.get('/kullanicilar', { params })
+  return data
+}
+
+export async function createKullanici(data) {
+  const response = await axiosClient.post('/kullanicilar', data)
+  return response.data
+}
+
+export async function updateKullaniciDurum(id, aktif) {
+  const { data } = await axiosClient.patch(`/kullanicilar/${id}/durum`, { aktif })
+  return data
+}
+
+export async function updateKullaniciRol(id, rol) {
+  const { data } = await axiosClient.patch(`/kullanicilar/${id}/rol`, { rol })
+  return data
+}
+
 export default axiosClient

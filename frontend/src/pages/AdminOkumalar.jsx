@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Download, FileUp, Gauge, Plus, ReceiptText } from 'lucide-react'
-import axiosClient, { getErrorMessage } from '../api/axiosClient.js'
+import axiosClient, { downloadOkumaSablonu, getErrorMessage } from '../api/axiosClient.js'
 import AlertBox from '../components/ui/AlertBox.jsx'
 import { PageHeader } from '../components/ui/PageHeader.jsx'
 import StatusBadge from '../components/ui/StatusBadge.jsx'
@@ -92,14 +92,13 @@ export default function AdminOkumalar() {
     } finally { setSaving(false) }
   }
 
-  function downloadExample() {
-    const csv = 'sayacId,degerM3,okumaZamani\r\n1,12.5,2026-01-01T10:00:00+03:00\r\n'
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'ornek-okumalar.csv'
-    link.click()
-    URL.revokeObjectURL(url)
+  async function downloadTemplate() {
+    setErrorMessage('')
+    try {
+      await downloadOkumaSablonu()
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error, 'Hazır okuma şablonu indirilemedi.'))
+    }
   }
 
   async function createInvoice(bulk = false) {
@@ -136,8 +135,8 @@ export default function AdminOkumalar() {
             </section>
 
             <section className={panelClass}>
-              <div className="flex items-start justify-between gap-3"><div><h2 className="text-lg font-bold text-[#2D3139]">Toplu CSV Yükleme</h2><p className="mt-1 text-sm text-zinc-600">CSV alanları: sayaç kimliği, tüketim değeri ve ISO tarih-saat.</p></div><FileUp className="size-5 text-[#3F3F46]" /></div>
-              <button className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#2D3139] underline decoration-[#FFD45C] underline-offset-4" onClick={downloadExample} type="button"><Download className="size-4" /> Örnek CSV İndir</button>
+              <div className="flex items-start justify-between gap-3"><div><h2 className="text-lg font-bold text-[#2D3139]">Toplu CSV Yükleme</h2><p className="mt-1 text-sm text-zinc-600">Hazır şablonu indirip yalnızca yeniDegerM3 sütununu doldurarak yükleyin veya doğrudan seriNo,degerM3 biçiminde CSV hazırlayın. Eski sayacId,degerM3 biçimi de desteklenir.</p></div><FileUp className="size-5 shrink-0 text-[#3F3F46]" /></div>
+              <button className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#2D3139] underline decoration-[#FFD45C] underline-offset-4 disabled:opacity-60" disabled={saving} onClick={downloadTemplate} type="button"><Download className="size-4" /> Hazır Okuma Şablonu İndir (.csv)</button>
               <form className="mt-4 space-y-3" onSubmit={uploadCsv}>
                 <input accept=".csv,text/csv" className={`${inputClass} file:mr-3 file:rounded-lg file:border-0 file:bg-[#FFD45C] file:px-3 file:py-2 file:text-xs file:font-bold file:text-[#2D3139]`} onChange={(e) => setCsvFile(e.target.files?.[0] || null)} required type="file" />
                 <button className={secondaryButtonClass} disabled={saving || !csvFile} type="submit">CSV Yükle</button>
