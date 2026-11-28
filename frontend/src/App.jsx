@@ -9,6 +9,7 @@ import AdminPersoneller from './pages/AdminPersoneller.jsx'
 import AdminOkumalar from './pages/AdminOkumalar.jsx'
 import AdminSayaclar from './pages/AdminSayaclar.jsx'
 import AdminTarifeler from './pages/AdminTarifeler.jsx'
+import Abonelikler from './pages/Abonelikler.jsx'
 import Arizalar from './pages/Arizalar.jsx'
 import Bildirimler from './pages/Bildirimler.jsx'
 import Duyurular, { DuyuruDetay } from './pages/Duyurular.jsx'
@@ -29,6 +30,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route element={<ProtectedRoute allowedRoles={['ABONE']} />}>
             <Route path="/panel" element={<Panel />} />
+            <Route path="/abonelikler" element={<Abonelikler />} />
             <Route path="/arizalar" element={<Arizalar />} />
           </Route>
           <Route path="/faturalar" element={<Faturalar />} />

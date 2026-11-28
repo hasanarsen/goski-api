@@ -113,10 +113,15 @@ public class OkumaService {
                 if (guncelTuketim.compareTo(donemOrtalamasi.multiply(BigDecimal.valueOf(3))) > 0) {
                     sayac.setKacakSuphesi(true);
                     sayacRepository.save(sayac);
+                    String konumBilgisi = sayac.getKonum() == null || sayac.getKonum().isBlank()
+                            ? ""
+                            : " · Konum: " + sayac.getKonum();
                     bildirimService.kullaniciyaBildirimOlustur(
                             sayac.getAbone().getKullanici(),
                             "Acil: Sayaçta kaçak şüphesi",
-                            "Sayacınızda olağan dışı su tüketimi nedeniyle kaçak şüphesi tespit edildi. "
+                            sayac.getSeriNo() + " seri numaralı sayacınızda (Abone: "
+                                    + sayac.getAbone().getAboneNo() + konumBilgisi
+                                    + ") olağan dışı su tüketimi nedeniyle kaçak şüphesi tespit edildi. "
                                     + "Lütfen tesisatınızı kontrol ediniz.",
                             BildirimTuru.GENEL
                     );

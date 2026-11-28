@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   Bell,
   ChevronRight,
+  ClipboardList,
   CreditCard,
   FileText,
   Hexagon,
@@ -22,6 +23,7 @@ import { listenForegroundMessages } from '../firebase.js'
 
 const subscriberLinks = [
   { to: '/panel', label: 'Panelim', icon: LayoutDashboard },
+  { to: '/abonelikler', label: 'Abonelik Yönetimi', icon: ClipboardList },
   { to: '/faturalar', label: 'Faturalarım', icon: CreditCard },
   { to: '/arizalar', label: 'Arıza Bildir', icon: Wrench },
   { to: '/duyurular', label: 'Duyuru & Haberler', icon: Megaphone },
