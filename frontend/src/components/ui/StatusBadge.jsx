@@ -7,6 +7,7 @@ const statusStyles = {
   ATANDI: 'bg-amber-50 text-amber-800 ring-amber-600/20',
   BAKIM: 'bg-amber-50 text-amber-800 ring-amber-600/20',
   GECIKMIS: 'bg-red-50 text-red-700 ring-red-600/20',
+  REDDEDILDI: 'bg-red-50 text-red-700 ring-red-600/20',
   KACAK: 'bg-red-50 text-red-700 ring-red-600/20',
   KESINTI: 'bg-red-50 text-red-700 ring-red-600/20',
   ARIZALI: 'bg-red-50 text-red-700 ring-red-600/20',

@@ -6,6 +6,7 @@ import com.goski.api.entity.Abone;
 import com.goski.api.entity.Ariza;
 import com.goski.api.entity.Kullanici;
 import com.goski.api.entity.enums.ArizaDurum;
+import com.goski.api.entity.enums.AboneDurum;
 import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.Rol;
 import com.goski.api.exception.BusinessException;
@@ -39,6 +40,11 @@ public class ArizaService {
         if (kullanici.getRol() == Rol.ABONE
                 && !abone.getKullanici().getId().equals(kullanici.getId())) {
             throw new AccessDeniedException("Bu abone adına arıza oluşturma yetkiniz yok.");
+        }
+        if (abone.getDurum() != AboneDurum.AKTIF) {
+            throw new BusinessException(
+                    "Sadece aktif abonelikler için arıza bildirimi oluşturulabilir."
+            );
         }
 
         Ariza ariza = Ariza.builder()

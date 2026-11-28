@@ -8,12 +8,18 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.goski.api.dto.request.AboneCreateRequest;
+import com.goski.api.dto.request.AboneBasvuruRequest;
+import com.goski.api.dto.request.AboneOnayRequest;
+import com.goski.api.dto.request.AboneRedRequest;
 import com.goski.api.dto.request.AboneUpdateRequest;
 import com.goski.api.dto.response.AboneResponse;
 import com.goski.api.entity.Abone;
 import com.goski.api.entity.Kullanici;
+import com.goski.api.entity.enums.AboneDurum;
 import com.goski.api.entity.enums.AboneTipi;
+import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.Rol;
+import com.goski.api.exception.BusinessException;
 import com.goski.api.exception.ConflictException;
 import com.goski.api.exception.ResourceNotFoundException;
 import com.goski.api.repository.AboneRepository;
@@ -35,6 +41,9 @@ class AboneServiceTest {
 
     @Mock
     private KullaniciRepository kullaniciRepository;
+
+    @Mock
+    private BildirimService bildirimService;
 
     @InjectMocks
     private AboneService aboneService;
@@ -61,6 +70,7 @@ class AboneServiceTest {
         assertEquals("abone@example.com", response.kullaniciEmail());
         assertEquals("AB-123", response.aboneNo());
         assertEquals(AboneTipi.KONUT, response.aboneTipi());
+        assertEquals(AboneDurum.AKTIF, response.durum());
     }
 
     @Test
@@ -94,6 +104,89 @@ class AboneServiceTest {
         assertEquals(7L, responses.get(0).kullaniciId());
         assertEquals("abone@example.com", responses.get(0).kullaniciEmail());
         assertEquals("AB-123", responses.get(0).aboneNo());
+    }
+
+    @Test
+    void basvuruYapSavesPendingApplicationWithTrackingNumber() {
+        Kullanici kullanici = kullanici();
+        when(kullaniciRepository.findByEmail(kullanici.getEmail())).thenReturn(Optional.of(kullanici));
+        when(aboneRepository.save(any(Abone.class))).thenAnswer(invocation -> {
+            Abone abone = invocation.getArgument(0);
+            abone.setId(12L);
+            return abone;
+        });
+
+        AboneResponse response = aboneService.basvuruYap(
+                new AboneBasvuruRequest(
+                        "Test Kullanıcı", "12345678901", "5551112233", "Test adres", AboneTipi.KONUT
+                ),
+                kullanici.getEmail()
+        );
+
+        ArgumentCaptor<Abone> captor = ArgumentCaptor.forClass(Abone.class);
+        verify(aboneRepository).save(captor.capture());
+        assertEquals("BSV-1001", captor.getValue().getAboneNo());
+        assertEquals(AboneDurum.BEKLIYOR, captor.getValue().getDurum());
+        assertEquals("BSV-1001", response.aboneNo());
+        assertEquals(AboneDurum.BEKLIYOR, response.durum());
+    }
+
+    @Test
+    void onaylaAssignsNumberActivatesAboneAndNotifiesUser() {
+        Abone abone = abone(12L, "BSV-1001", kullanici());
+        abone.setDurum(AboneDurum.BEKLIYOR);
+        when(aboneRepository.findById(12L)).thenReturn(Optional.of(abone));
+        when(aboneRepository.save(abone)).thenReturn(abone);
+
+        AboneResponse response = aboneService.onayla(12L, null);
+
+        assertEquals("ABN-1001", response.aboneNo());
+        assertEquals(AboneDurum.AKTIF, response.durum());
+        assertEquals(null, response.redNedeni());
+        verify(bildirimService).kullaniciyaBildirimOlustur(
+                abone.getKullanici(),
+                "Abonelik Başvurunuz Onaylandı",
+                "Abonelik başvurunuz onaylandı. Abone numaranız: ABN-1001",
+                BildirimTuru.GENEL
+        );
+    }
+
+    @Test
+    void reddetSavesReasonAndNotifiesUser() {
+        Abone abone = abone(12L, "BSV-1001", kullanici());
+        abone.setDurum(AboneDurum.BEKLIYOR);
+        when(aboneRepository.findById(12L)).thenReturn(Optional.of(abone));
+        when(aboneRepository.save(abone)).thenReturn(abone);
+
+        AboneResponse response = aboneService.reddet(
+                12L, new AboneRedRequest("  Eksik belge  ")
+        );
+
+        assertEquals(AboneDurum.REDDEDILDI, response.durum());
+        assertEquals("Eksik belge", response.redNedeni());
+        verify(bildirimService).kullaniciyaBildirimOlustur(
+                abone.getKullanici(),
+                "Abonelik Başvurunuz Reddedildi",
+                "Abonelik başvurunuz reddedildi. Red nedeni: Eksik belge",
+                BildirimTuru.GENEL
+        );
+    }
+
+    @Test
+    void onaylaAndReddetRejectNonPendingAbone() {
+        Abone abone = abone(12L, "ABN-1001", kullanici());
+        when(aboneRepository.findById(12L)).thenReturn(Optional.of(abone));
+
+        assertThrows(BusinessException.class, () -> aboneService.onayla(12L, null));
+        assertThrows(
+                BusinessException.class,
+                () -> aboneService.reddet(12L, new AboneRedRequest("Eksik belge"))
+        );
+
+        verify(aboneRepository, never()).save(any(Abone.class));
+        verify(bildirimService, never()).kullaniciyaBildirimOlustur(
+                any(Kullanici.class), any(String.class), any(String.class), any(BildirimTuru.class)
+        );
     }
 
     @Test

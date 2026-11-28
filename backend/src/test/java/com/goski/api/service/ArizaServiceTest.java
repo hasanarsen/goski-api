@@ -15,6 +15,7 @@ import com.goski.api.entity.Abone;
 import com.goski.api.entity.Ariza;
 import com.goski.api.entity.Kullanici;
 import com.goski.api.entity.enums.ArizaDurum;
+import com.goski.api.entity.enums.AboneDurum;
 import com.goski.api.entity.enums.ArizaKategori;
 import com.goski.api.entity.enums.BildirimTuru;
 import com.goski.api.entity.enums.Rol;
@@ -101,6 +102,26 @@ class ArizaServiceTest {
 
         assertThrows(
                 AccessDeniedException.class,
+                () -> arizaService.arizaOlustur(
+                        new ArizaCreateRequest(8L, "Başlık", "Açıklama", ArizaKategori.DIGER),
+                        aboneKullanicisi.getEmail()
+                )
+        );
+
+        verify(arizaRepository, never()).saveAndFlush(any(Ariza.class));
+    }
+
+    @Test
+    void arizaOlusturBekleyenAboneIcinKayitAcmaz() {
+        Kullanici aboneKullanicisi = kullanici(1L, "abone@example.com", Rol.ABONE);
+        Abone abone = abone(8L, aboneKullanicisi);
+        abone.setDurum(AboneDurum.BEKLIYOR);
+        when(kullaniciRepository.findByEmail(aboneKullanicisi.getEmail()))
+                .thenReturn(Optional.of(aboneKullanicisi));
+        when(aboneRepository.findById(8L)).thenReturn(Optional.of(abone));
+
+        assertThrows(
+                BusinessException.class,
                 () -> arizaService.arizaOlustur(
                         new ArizaCreateRequest(8L, "Başlık", "Açıklama", ArizaKategori.DIGER),
                         aboneKullanicisi.getEmail()

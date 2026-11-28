@@ -145,6 +145,10 @@ export default function AdminSayaclar() {
       ? { ...emptySayac, aboneId: requestedAboneId }
       : null
   )
+  const activeAboneler = useMemo(
+    () => aboneler.filter((abone) => abone.durum === 'AKTIF'),
+    [aboneler],
+  )
 
   const filteredSayaclar = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('tr-TR')
@@ -257,7 +261,7 @@ export default function AdminSayaclar() {
           {!activeForm.id && (
             <Field label="Abone">
               <AboneCombobox
-                aboneler={aboneler}
+                aboneler={activeAboneler}
                 onChange={(aboneId) => setSayacForm({ ...activeForm, aboneId })}
                 value={activeForm.aboneId}
               />
@@ -272,7 +276,7 @@ export default function AdminSayaclar() {
             </select>
           </Field>
           <div className="flex gap-2 sm:col-span-2">
-            <button className={primaryButtonClass} disabled={saving || (!activeForm.id && !aboneler.length)} type="submit">
+            <button className={primaryButtonClass} disabled={saving || (!activeForm.id && !activeAboneler.length)} type="submit">
               {saving ? 'Kaydediliyor…' : 'Kaydet'}
             </button>
             <button className="rounded-xl border px-4 py-2 text-sm" onClick={() => { setDismissedPrefillId(requestedAboneId || ''); setSayacForm(null) }} type="button">Vazgeç</button>

@@ -124,4 +124,19 @@ export async function updateKullaniciRol(id, rol) {
   return data
 }
 
+export async function basvuruYap(data) {
+  const response = await axiosClient.post('/aboneler/basvuru', data)
+  return response.data
+}
+
+export async function aboneOnayla(id, data) {
+  const response = await axiosClient.patch(`/aboneler/${id}/onayla`, data)
+  return response.data
+}
+
+export async function aboneReddet(id, redNedeni) {
+  const response = await axiosClient.patch(`/aboneler/${id}/reddet`, { redNedeni })
+  return response.data
+}
+
 export default axiosClient

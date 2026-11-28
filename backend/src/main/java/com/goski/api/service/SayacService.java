@@ -7,6 +7,7 @@ import com.goski.api.dto.response.TuketimNoktasiResponse;
 import com.goski.api.entity.Abone;
 import com.goski.api.entity.Okuma;
 import com.goski.api.entity.Sayac;
+import com.goski.api.entity.enums.AboneDurum;
 import com.goski.api.exception.BusinessException;
 import com.goski.api.exception.ConflictException;
 import com.goski.api.exception.ResourceNotFoundException;
@@ -39,6 +40,9 @@ public class SayacService {
         }
 
         Abone abone = findAbone(request.aboneId());
+        if (abone.getDurum() != AboneDurum.AKTIF) {
+            throw new BusinessException("Sadece aktif abonelere sayaç bağlanabilir.");
+        }
         Sayac sayac = Sayac.builder()
                 .abone(abone)
                 .seriNo(seriNo)

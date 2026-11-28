@@ -1,6 +1,7 @@
 package com.goski.api.entity;
 
 import com.goski.api.entity.enums.AboneTipi;
+import com.goski.api.entity.enums.AboneDurum;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -53,4 +54,12 @@ public class Abone {
     @Enumerated(EnumType.STRING)
     @Column(name = "abone_tipi", nullable = false, length = 20)
     private AboneTipi aboneTipi;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(name = "durum", nullable = false, length = 20)
+    private AboneDurum durum = AboneDurum.AKTIF;
+
+    @Column(name = "red_nedeni", columnDefinition = "text")
+    private String redNedeni;
 }
