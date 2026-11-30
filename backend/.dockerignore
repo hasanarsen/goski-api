@@ -1,0 +1,5 @@
+target/
+.mvn/
+*.log
+application-local.yml
+firebase-service-account.json
