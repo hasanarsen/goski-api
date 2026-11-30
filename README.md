@@ -95,16 +95,19 @@ Vite geliştirme sunucusu varsayılan olarak http://localhost:5173 adresindedir;
 
 SMTP ve Firebase isteğe bağlıdır. E-posta için `.env` içinde `MAIL_ENABLED=true` ve SMTP hesap değişkenlerini tanımlayın. Backend Firebase Admin SDK, `FIREBASE_CREDENTIALS_PATH` ile gösterilen servis hesabı dosyasını kullanır; bu gizli dosya imaja dahil edilmez, Compose servisine salt okunur bir secret/volume olarak bağlanmalıdır. Web push için `VITE_FIREBASE_*` istemci ayarları frontend imajı derlenirken build argümanlarına aktarılır. Firebase ayarları boşken push bildirimi kullanılmaz.
 
-## Test kullanıcıları ve abone kaydı
+## Hazır Test Hesapları
 
-İlk açılışta backend aşağıdaki kullanıcıları ve başlangıç tarifelerini oluşturur:
+İlk açılışta backend aşağıdaki kullanıcıları, üç demo abonesini ve başlangıç tarifelerini oluşturur. Demo aboneleri için son 90, 60, 30 ve 2 güne ait örnek sayaç okumaları eklenir.
 
-| Rol | E-posta | Şifre |
-|---|---|---|
-| Yönetici | `admin@goski.com` | `Admin123!` |
-| Personel | `personel@goski.com` | `Personel123!` |
+| E-posta | Abone No | Şifre | Rol | Abone Tipi |
+|---|---|---|---|---|
+| `admin@goski.com` | — | `Admin123!` | `ADMIN` | — |
+| `personel@goski.com` | — | `Personel123!` | `PERSONEL` | — |
+| `ahmet@goski.com` | `ABN-1001` | `Abone123!` | `ABONE` | `KONUT` |
+| `zeynep@goski.com` | `ABN-1002` | `Abone123!` | `ABONE` | `TICARI` |
+| `sanayi@goski.com` | `ABN-1003` | `Abone123!` | `ABONE` | `SANAYI` |
 
-Bu hesaplar yalnızca yerel geliştirme içindir; internete açık ortamlarda kullanmayın. Yeni abone, portaldaki **Kayıt Ol** ekranında e-posta ve en az 6 karakterli şifre ile hesap oluşturur. Ardından abone hizmet başvurusunu tamamlar; başvuru idare personeli/yöneticisi tarafından onaylandığında hizmet hesabı etkinleşir.
+Bu hesaplar yalnızca yerel geliştirme içindir; internete açık ortamlarda kullanmayın. Seed verileri yalnızca veritabanında hiç abone yoksa oluşturulur. Yeni abone, portaldaki **Kayıt Ol** ekranında e-posta ve en az 6 karakterli şifre ile hesap oluşturur. Ardından abone hizmet başvurusunu tamamlar; başvuru idare personeli/yöneticisi tarafından onaylandığında hizmet hesabı etkinleşir.
 
 ## API dokümantasyonu
 
