@@ -65,7 +65,7 @@ public class DataSeeder implements CommandLineRunner {
         Tarife tarife = tarifeRepository.save(Tarife.builder()
                 .ad(ad)
                 .aboneTipi(aboneTipi)
-                .gecerlilikBaslangic(LocalDate.now())
+                .gecerlilikBaslangic(LocalDate.now().withDayOfYear(1))
                 .sabitBedel(new BigDecimal(sabitBedel))
                 .build());
 
