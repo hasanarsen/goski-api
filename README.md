@@ -136,6 +136,8 @@ Backend testleri (`backend` dizininden):
 .\mvnw.cmd test
 ```
 
+Fatura hesaplama ve kaçak tespiti için PostgreSQL/Flyway entegrasyon testleri Testcontainers ile çalışır; `.\mvnw.cmd test` komutuyla otomatik başlar ve Docker'ın açık olmasını gerektirir.
+
 Frontend üretim derlemesi (`frontend` dizininden):
 
 ```powershell

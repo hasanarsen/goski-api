@@ -1,12 +1,9 @@
 package com.goski.api;
 
+import com.goski.api.support.AbstractPostgresIntegrationTest;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest
-@ActiveProfiles("test")
-class GoskiApiApplicationTests {
+class GoskiApiApplicationTests extends AbstractPostgresIntegrationTest {
 
 	@Test
 	void contextLoads() {
