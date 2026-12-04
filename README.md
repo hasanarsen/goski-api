@@ -101,11 +101,11 @@ SMTP ve Firebase isteğe bağlıdır. E-posta için `.env` içinde `MAIL_ENABLED
 
 | E-posta | Abone No | Şifre | Rol | Abone Tipi |
 |---|---|---|---|---|
-| `admin@goski.com` | — | `Admin123!` | `ADMIN` | — |
-| `personel@goski.com` | — | `Personel123!` | `PERSONEL` | — |
-| `ahmet@goski.com` | `ABN-1001` | `Abone123!` | `ABONE` | `KONUT` |
-| `zeynep@goski.com` | `ABN-1002` | `Abone123!` | `ABONE` | `TICARI` |
-| `sanayi@goski.com` | `ABN-1003` | `Abone123!` | `ABONE` | `SANAYI` |
+| `admin@goski.com` | — | `123456` | `ADMIN` | — |
+| `personel@goski.com` | — | `123456` | `PERSONEL` | — |
+| `ahmet@goski.com` | `ABN-1001` | `123456` | `ABONE` | `KONUT` |
+| `zeynep@goski.com` | `ABN-1002` | `123456` | `ABONE` | `TICARI` |
+| `sanayi@goski.com` | `ABN-1003` | `123456` | `ABONE` | `SANAYI` |
 
 Bu hesaplar yalnızca yerel geliştirme içindir; internete açık ortamlarda kullanmayın. Seed verileri yalnızca veritabanında hiç abone yoksa oluşturulur. Yeni abone, portaldaki **Kayıt Ol** ekranında e-posta ve en az 6 karakterli şifre ile hesap oluşturur. Ardından abone hizmet başvurusunu tamamlar; başvuru idare personeli/yöneticisi tarafından onaylandığında hizmet hesabı etkinleşir.
 

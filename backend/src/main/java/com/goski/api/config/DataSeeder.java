@@ -44,8 +44,8 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        seedUser("admin@goski.com", "Admin123!", Rol.ADMIN);
-        seedUser("personel@goski.com", "Personel123!", Rol.PERSONEL);
+        seedUser("admin@goski.com", "123456", Rol.ADMIN);
+        seedUser("personel@goski.com", "123456", Rol.PERSONEL);
         if (aboneRepository.count() == 0) {
             seedAboneler();
         }
@@ -119,7 +119,7 @@ public class DataSeeder implements CommandLineRunner {
             String seriNo,
             String konum,
             List<String> degerlerM3) {
-        seedUser(email, "Abone123!", Rol.ABONE);
+        seedUser(email, "123456", Rol.ABONE);
         Kullanici kullanici = kullaniciRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalStateException("Seed abone kullanıcısı bulunamadı: " + email));
         Abone abone = aboneRepository.save(Abone.builder()
